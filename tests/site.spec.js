@@ -46,6 +46,9 @@ test("各種螢幕寬度均不應出現水平溢出或欄位重疊", async ({ pa
         timeRight: timeBox.right,
         dateClientWidth: date.clientWidth,
         dateScrollWidth: date.scrollWidth,
+        datePaddingLeft: getComputedStyle(date).paddingLeft,
+        datePaddingRight: getComputedStyle(date).paddingRight,
+        dateBoxSizing: getComputedStyle(date).boxSizing,
         pricesFit
       };
     });
@@ -55,6 +58,10 @@ test("各種螢幕寬度均不應出現水平溢出或欄位重疊", async ({ pa
     expect(layout.dateRight, `date control escapes grid at ${width}px`).toBeLessThanOrEqual(layout.gridRight + 1);
     expect(layout.timeRight, `time control escapes grid at ${width}px`).toBeLessThanOrEqual(layout.gridRight + 1);
     expect(layout.dateScrollWidth, `native date content overflows at ${width}px`).toBeLessThanOrEqual(layout.dateClientWidth + 2);
+    // iOS WebKit Bug 301648：date input 本體不得套用 padding，避免錯算欄位寬度。
+    expect(layout.datePaddingLeft, `date input left padding at ${width}px`).toBe("0px");
+    expect(layout.datePaddingRight, `date input right padding at ${width}px`).toBe("0px");
+    expect(layout.dateBoxSizing, `date input box sizing at ${width}px`).toBe("border-box");
     expect(layout.pricesFit, `price amount overflows its card at ${width}px`).toBeTruthy();
 
     if (width <= 350) {
