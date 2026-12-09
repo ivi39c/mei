@@ -59,3 +59,133 @@
   /* 桌機沒有底部固定列，因此保留首屏 LINE 預約入口。 */
   .hero-actions .button-primary { display: inline-flex; }
 }
+
+
+/* 計價細節彈窗：以清楚的資訊層級取代連續的大段文字區塊。 */
+dialog#plansDialog {
+  width: min(600px, calc(100% - 28px));
+  max-height: min(86dvh, 780px);
+  border: 1px solid #E4E9DF;
+  border-radius: 16px;
+  box-shadow: 0 22px 70px rgba(38, 58, 45, .16);
+}
+#plansDialog .dialog-content { padding: 26px 28px 24px; }
+#plansDialog .dialog-head { align-items: center; }
+#plansDialog .dialog-head .eyebrow { margin-bottom: 5px; font-size: 10px; letter-spacing: .16em; }
+#plansDialog .dialog-head h2 { font-size: 23px; letter-spacing: -.02em; }
+#plansDialog .dialog-close {
+  flex: 0 0 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #F2F8E9;
+  color: var(--color-text-muted);
+}
+#plansDialog .dialog-intro {
+  margin: 13px 0 22px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+#plansDialog .plan-section { margin-top: 22px; }
+#plansDialog .plan-section-title {
+  margin: 0 0 7px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+#plansDialog .plan {
+  padding: 14px 0;
+  border-bottom: 1px solid #E9EEE5;
+}
+#plansDialog .plan-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+#plansDialog .plan-heading h4 { margin: 0; font-size: 15px; font-weight: 600; }
+#plansDialog .plan-heading strong {
+  color: var(--color-primary-dark);
+  font-size: 18px;
+  white-space: nowrap;
+}
+#plansDialog .plan-heading small,
+#plansDialog .package-item strong small {
+  font-size: 11px;
+  font-weight: 500;
+}
+#plansDialog .plan p,
+#plansDialog .extension-section > p {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+#plansDialog .plan .plan-hint { color: #849187; font-size: 12px; }
+#plansDialog .package-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#plansDialog .package-item {
+  padding: 16px;
+  border: 1px solid #E5EBDD;
+  border-radius: 10px;
+  background: #FBFCF8;
+}
+#plansDialog .package-duration { color: var(--color-text-muted); font-size: 11px; }
+#plansDialog .package-item h4 { margin: 5px 0 8px; font-size: 15px; }
+#plansDialog .package-item > strong { color: var(--color-primary-dark); font-size: 24px; letter-spacing: -.03em; }
+#plansDialog .package-item p { margin: 8px 0 0; color: var(--color-text-muted); font-size: 11px; line-height: 1.7; }
+#plansDialog .dialog-note {
+  margin: 22px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #E9EEE5;
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+/* 日期與時間共用單一原生選擇器，避免雙欄在窄螢幕互相擠壓。 */
+.appointment-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding-right: 10px !important;
+  color-scheme: light;
+}
+.field input,
+.field select,
+.field textarea,
+.fare-input-wrap,
+.calendar-tabs button,
+.dialog-close,
+.text-link,
+.button {
+  -webkit-tap-highlight-color: transparent;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.appointment-input:focus {
+  outline: 0;
+  border-color: #91B77D;
+  box-shadow: 0 0 0 3px rgba(145, 183, 125, .16);
+}
+/* 滑鼠點擊時不顯示瀏覽器黑框，鍵盤操作仍保留柔和且清楚的焦點提示。 */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus:not(:focus-visible) {
+  outline: none;
+}
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #91B77D;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(145, 183, 125, .14);
+}
+
+@media (max-width: 760px) {
+  #plansDialog .dialog-content { padding: 21px 18px 20px; }
+  #plansDialog .dialog-head h2 { font-size: 21px; }
+  #plansDialog .package-grid { gap: 8px; }
+  #plansDialog .package-item { padding: 12px 10px; }
+  #plansDialog .package-item > strong { font-size: 21px; }
+  .appointment-input { font-size: 16px; }
+  .field { min-width: 0; }
+  .booking-form { min-width: 0; }
+}
