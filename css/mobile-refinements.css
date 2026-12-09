@@ -623,3 +623,18 @@ dialog#plansDialog {
     margin-top: 20px;
   }
 }
+
+
+/* 日期與時間欄位依整體寬度計算：左右各留 4px，欄位間距 4px，剩餘寬度按 2:1 分配。 */
+.appointment-fields {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 4px;
+  padding-inline: 4px;
+}
+@media (max-width: 760px) {
+  .appointment-fields {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 4px;
+    padding-inline: 4px;
+  }
+}
