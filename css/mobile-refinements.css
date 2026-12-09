@@ -612,3 +612,14 @@ dialog#plansDialog {
     margin-top: 20px;
   }
 }
+
+
+/* 第一層計價分組統一拉開距離，第二層各計價項目的內部間距維持原樣。 */
+#plansDialog .plan-section {
+  margin-top: 22px;
+}
+@media (max-width: 760px) {
+  #plansDialog .plan-section {
+    margin-top: 20px;
+  }
+}
