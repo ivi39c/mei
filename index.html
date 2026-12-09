@@ -12,14 +12,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --color-background: #FFFFFF;
-      --color-surface: #F7F8F5;
-      --color-primary: #A3B49A;
-      --color-primary-dark: #53634F;
-      --color-text: #333633;
-      --color-text-muted: #777D76;
-      --color-border: #E7EAE4;
-      --color-line: #53634F;
+      --color-background: #FFFEFB;
+      --color-surface: #F5F7F0;
+      --color-primary: #A9C08F;
+      --color-primary-dark: #58734D;
+      --color-text: #30372F;
+      --color-text-muted: #737B6D;
+      --color-border: #E5E9DE;
+      --color-line: #58734D;
+      --color-accent: #D98F70;
+      --color-warm-surface: #FBF1E9;
       --content-width: 1080px;
     }
     * { box-sizing: border-box; }
@@ -55,7 +57,9 @@
     }
     .button-primary { background: var(--color-primary-dark); color: #fff; }
     .button-primary:hover { background: #414F3D; }
-    .button-secondary { background: #fff; border-color: var(--color-border); color: var(--color-text); }
+    .button-secondary { background: var(--color-warm-surface); border-color: transparent; color: var(--color-text); }
+    .eyebrow { color: var(--color-primary-dark); }
+    .hero .eyebrow::before { content: ""; display: inline-block; width: 22px; height: 3px; margin: 0 9px 4px 0; background: var(--color-accent); }
     .button-secondary:hover { border-color: var(--color-primary-dark); }
     .hero { padding: 104px 0 96px; }
     .eyebrow { color: var(--color-primary-dark); font-size: 13px; font-weight: 600; letter-spacing: .12em; }
@@ -176,7 +180,6 @@
       <nav class="nav-links" aria-label="主要導覽">
         <a href="#services">服務項目</a><a href="#pricing">收費方式</a><a href="#availability">可預約時段</a><a href="#booking">預約流程</a>
       </nav>
-      <a class="button button-primary" href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a>
     </div>
   </header>
 
@@ -209,12 +212,12 @@
       <div class="container">
         <div class="section-heading"><div class="eyebrow">PRICING</div><h2>清楚的價格，彈性的安排</h2><p>線下服務依行程內容、複雜度與所需配合程度確認級距。預約表單會先以基本費率估算，最後報價由小梅確認。</p></div>
         <div class="pricing-grid">
-          <div class="price-item"><h3>基本陪伴</h3><div class="price">$300<small> / 小時</small></div><p>吃飯、喝咖啡、散步、一般聊天等單純行程。</p></div>
-          <div class="price-item"><h3>一般協助</h3><div class="price">$400–500<small> / 小時</small></div><p>多項任務、跨地點安排、就醫陪同或行程協調。</p></div>
-          <div class="price-item"><h3>高複雜度安排</h3><div class="price">$600<small> / 小時</small></div><p>需要事前規劃、密集行程或高度配合的服務。</p></div>
+          <div class="price-item"><h3>線下陪伴</h3><div class="price">$300<small> 起／小時</small></div></div>
+          <div class="price-item"><h3>語音陪聊</h3><div class="price">$200<small>／小時</small></div></div>
+          <div class="price-item"><h3>文字陪聊</h3><div class="price">$150<small>／小時</small></div></div>
         </div>
-        <p class="pricing-foot">線上語音陪聊 $200／小時，文字陪聊 $150／小時。線下交通費及門票、餐費等必要支出另計，事前確認。</p>
-        <button class="text-link" type="button" id="openPlans">查看半日與全天方案計價細節 ↗</button>
+        <p class="pricing-foot">線下服務依行程內容與複雜度確認最終級距；交通費及必要支出另計。</p>
+        <button class="text-link" type="button" id="openPlans">查看計價細節與半日／全天方案 ↗</button>
       </div>
     </section>
 
@@ -261,7 +264,8 @@
           <form class="booking-form" id="bookingForm">
             <div class="field"><label for="serviceType">服務類型</label><select id="serviceType"><option value="onsite">線下陪伴</option><option value="voice">語音陪聊</option><option value="text">文字陪聊</option></select></div>
             <div class="field"><label for="taskInput">想委託的內容</label><textarea id="taskInput" placeholder="例如：陪同看診、吃飯聊天、逛街購物，或其他安排"></textarea></div>
-            <div class="field"><label for="timeInput">預計日期與開始時間</label><input id="timeInput" type="datetime-local" step="1800" aria-describedby="timeInputHint"><div class="field-hint" id="timeInputHint">可選擇日期與整點／半點，分鐘僅提供 00 或 30。</div></div>
+            <div class="field"><label for="dateInput">預計日期</label><input id="dateInput" type="date" aria-describedby="timeInputHint"></div>
+            <div class="field"><label for="startTimeInput">開始時間</label><select id="startTimeInput"><option value="">請選擇時間</option></select><div class="field-hint" id="timeInputHint">每 30 分鐘一個時段，只能選擇整點或半點。</div></div>
             <div class="field"><label for="locationInput">地點或大概區域</label><input id="locationInput" type="text" placeholder="例如：台中西區、台中車站附近；暫時不需填完整地址"><div class="field-hint">線上陪聊可填寫「線上」。請勿在初步詢問時提供不必要的個人敏感資訊。</div></div>
             <div class="field"><label for="hoursInput">預計服務時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"></div>
             <div class="field" id="fareField"><label for="fareInput">預估交通費（元）</label><input id="fareInput" type="number" min="0" step="10" placeholder="不確定可先填 0"><div class="field-hint">交通費另計，最後依實際交通方式確認。</div></div>
@@ -327,6 +331,17 @@
     const $ = (id) => document.getElementById(id);
     const plansDialog = $("plansDialog");
 
+    // 建立 00:00 至 23:30 的時間選項，確保分鐘只有 00 與 30。
+    const startTimeSelect = $("startTimeInput");
+    for (let hour = 0; hour < 24; hour += 1) {
+      for (const minute of ["00", "30"]) {
+        const option = document.createElement("option");
+        option.value = String(hour).padStart(2, "0") + ":" + minute;
+        option.textContent = option.value;
+        startTimeSelect.appendChild(option);
+      }
+    }
+
     // 開啟與關閉半日／全天方案說明視窗。
     $("openPlans").addEventListener("click", () => plansDialog.showModal());
     $("closePlans").addEventListener("click", () => plansDialog.close());
@@ -386,8 +401,9 @@
     function buildBookingMessage() {
       const estimate = getEstimate();
       const serviceLabel = estimate.serviceType === "onsite" ? "線下陪伴" : estimate.serviceType === "voice" ? "語音陪聊" : "文字陪聊";
-      const dateValue = $("timeInput").value;
-      const dateText = dateValue ? new Date(dateValue).toLocaleString("zh-TW", { dateStyle: "medium", timeStyle: "short" }) : "尚未指定";
+      const dateValue = $("dateInput").value;
+      const timeValue = $("startTimeInput").value;
+      const dateText = dateValue && timeValue ? dateValue + " " + timeValue : dateValue || "尚未指定";
       const amountText = estimate.total === null
         ? "待依服務時數確認"
         : "服務費 " + formatMoney(estimate.serviceFee) + "，交通費預估 " + formatMoney(estimate.fare) + "，預估總額 " + formatMoney(estimate.total) + "，訂金預估 " + formatMoney(Math.round(estimate.total * 0.5)) + "，尾款預估 " + formatMoney(estimate.total - Math.round(estimate.total * 0.5));
