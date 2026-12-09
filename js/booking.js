@@ -6,7 +6,7 @@ function formatMoney(value) {
   return "$" + Math.round(value).toLocaleString("zh-TW");
 }
 
-// 初始化日期與時間雙欄位，時間選項固定為每小時的 00 與 30 分。
+// 初始化日期與時間欄位，時間選項固定為每小時的 00 與 30 分。
 function initAppointmentPicker() {
   const dateInput = $("dateInput");
   const timeSelect = $("startTimeInput");
@@ -29,9 +29,10 @@ function initAppointmentPicker() {
     }
   }
 
-  // 若選擇今天，停用已經過去的時段，並將可選時間對齊下一個半小時。
+  // 若選擇今天，只停用當下已經過去的時段。
   function refreshAvailableTimes() {
     const selectedDate = dateInput.value;
+
     // 日期尚未選定前，鎖定時間欄位，避免產生不完整的預約時段。
     if (!selectedDate) {
       timeSelect.value = "";
@@ -45,22 +46,17 @@ function initAppointmentPicker() {
 
     timeSelect.disabled = false;
     timeSelect.options[0].textContent = "選擇開始時間";
-    const selectedIsToday = selectedDate === localDate;
-    const earliest = new Date();
-    earliest.setSeconds(0, 0);
 
-    // 將最早可預約時間進位至下一個半小時，並保留跨日後的完整日期資訊。
-    const remainder = earliest.getMinutes() < 30
-      ? 30 - earliest.getMinutes()
-      : 60 - earliest.getMinutes();
-    earliest.setMinutes(earliest.getMinutes() + remainder);
+    // 使用完整的本地日期時間比較，保留下一個尚未開始的半小時時段。
+    const selectedIsToday = selectedDate === localDate;
+    const now = new Date();
 
     Array.from(timeSelect.options).forEach((option) => {
       if (!option.value) return;
       const optionDateTime = new Date(selectedDate + "T" + option.value + ":00");
 
-      // 直接比較完整時間，避免當天接近午夜時錯誤放行已過時段。
-      option.disabled = selectedIsToday && optionDateTime <= earliest;
+      // 只停用早於或等於現在的時段，避免原本進位邏輯多停用一個時段。
+      option.disabled = selectedIsToday && optionDateTime <= now;
     });
 
     if (timeSelect.selectedOptions[0]?.disabled) timeSelect.value = "";
