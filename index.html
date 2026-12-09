@@ -120,7 +120,7 @@
         <div class="booking-layout">
           <form class="booking-form" id="bookingForm">
             <div class="field"><label for="serviceType">服務類型</label><select id="serviceType"><option value="onsite">線下陪伴</option><option value="voice">語音陪聊</option><option value="text">文字陪聊</option></select></div>
-            <div class="field"><label for="taskInput">想委託的內容</label><textarea id="taskInput" placeholder="例如：陪同看診、吃飯聊天、逛街購物，或其他安排"></textarea></div>
+            <div class="field"><label for="taskInput">想委託的內容</label><textarea id="taskInput" rows="1" placeholder="例如：陪同看診、吃飯聊天、逛街購物，或其他安排"></textarea></div>
             <div class="field appointment-field">
               <div class="appointment-main-label">預約日期與時間</div>
               <div class="booking-date-time-grid">
@@ -138,7 +138,7 @@
             <div class="field"><label for="locationInput">地點</label><input id="locationInput" type="text" placeholder="例如：台中西區、綠美圖附近"><div class="field-hint">初步詢問提供區域或公共場所名稱即可。</div></div>
             <div class="field"><label for="hoursInput">預約時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"></div>
             <div class="field" id="fareField"><label for="fareInput">交通費</label><div class="fare-input-wrap"><span>NT$</span><input id="fareInput" type="number" min="0" step="10" value="100" inputmode="numeric"><span>元</span></div><div class="field-hint">預設 $100，可依實際交通需求調整。</div></div>
-            <div class="field"><label for="extraInput">其他需求（選填）</label><textarea id="extraInput" placeholder="例如：是否有跨地點安排、需要事前準備的事項"></textarea></div>
+            <div class="field"><label for="extraInput">其他需求（選填）</label><textarea id="extraInput" rows="1" placeholder="例如：是否有跨地點安排、需要事前準備的事項"></textarea></div>
           </form>
           <aside class="estimate" aria-live="polite">
             <h3>費用預估</h3>
