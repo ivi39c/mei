@@ -40,8 +40,12 @@ test("各種螢幕寬度均不應出現水平溢出或欄位重疊", async ({ pa
         bodyWidth: document.body.scrollWidth,
         dateRight: dateBox.right,
         timeLeft: timeBox.left,
-        dateBottom: dateBox.bottom,
+        dateTop: dateBox.top,
         timeTop: timeBox.top,
+        dateBottom: dateBox.bottom,
+        timeBottom: timeBox.bottom,
+        dateHeight: dateBox.height,
+        timeHeight: timeBox.height,
         gridRight: gridBox.right,
         timeRight: timeBox.right,
         dateClientWidth: date.clientWidth,
@@ -68,7 +72,10 @@ test("各種螢幕寬度均不應出現水平溢出或欄位重疊", async ({ pa
       expect(layout.timeTop, `narrow layout should stack fields at ${width}px`).toBeGreaterThanOrEqual(layout.dateBottom);
     } else {
       expect(layout.dateRight, `date and time controls overlap at ${width}px`).toBeLessThanOrEqual(layout.timeLeft + 1);
-      expect(Math.abs(layout.dateBottom - layout.timeTop), `date and time controls should share a row at ${width}px`).toBeLessThan(2);
+      // 同列欄位比較上緣、下緣與高度，避免把日期底部誤拿來和時間頂部比較。
+      expect(Math.abs(layout.dateTop - layout.timeTop), `date and time controls should share a top edge at ${width}px`).toBeLessThan(2);
+      expect(Math.abs(layout.dateBottom - layout.timeBottom), `date and time controls should share a bottom edge at ${width}px`).toBeLessThan(2);
+      expect(Math.abs(layout.dateHeight - layout.timeHeight), `date and time controls should have equal heights at ${width}px`).toBeLessThan(2);
     }
   }
 });
