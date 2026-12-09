@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="css/mobile-refinements.css">
-  <!-- 預約日期與時間的獨立版型，載入於通用微調樣式之後，避免舊規則覆蓋。 -->
+  <!-- 預約日期與時間使用獨立樣式，避免通用手機微調規則互相覆蓋。 -->
   <link rel="stylesheet" href="css/booking-fields.css">
 </head>
 <body>
@@ -123,14 +123,14 @@
             <div class="field"><label for="taskInput">想委託的內容</label><textarea id="taskInput" placeholder="例如：陪同看診、吃飯聊天、逛街購物，或其他安排"></textarea></div>
             <div class="field appointment-field">
               <div class="appointment-main-label">預約日期與時間</div>
-              <div class="appointment-fields booking-date-time-grid">
+              <div class="booking-date-time-grid">
                 <div class="appointment-control">
                   <label for="dateInput">選擇日期</label>
-                  <input id="dateInput" type="date" aria-label="預約日期">
+                  <input id="dateInput" type="date">
                 </div>
                 <div class="appointment-control">
                   <label for="startTimeInput">開始時間</label>
-                  <select id="startTimeInput" aria-label="預約開始時間" disabled><option value="">請先選擇日期</option></select>
+                  <select id="startTimeInput" disabled><option value="">請先選擇日期</option></select>
                 </div>
               </div>
               <div class="field-hint" id="timeInputHint">可預約時間以半小時為間隔，僅提供整點與半點。</div>
