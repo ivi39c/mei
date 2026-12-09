@@ -261,7 +261,7 @@
           <form class="booking-form" id="bookingForm">
             <div class="field"><label for="serviceType">服務類型</label><select id="serviceType"><option value="onsite">線下陪伴</option><option value="voice">語音陪聊</option><option value="text">文字陪聊</option></select></div>
             <div class="field"><label for="taskInput">想委託的內容</label><textarea id="taskInput" placeholder="例如：陪同看診、吃飯聊天、逛街購物，或其他安排"></textarea></div>
-            <div class="field"><label for="timeInput">預計日期與開始時間</label><input id="timeInput" type="datetime-local"></div>
+            <div class="field"><label for="timeInput">預計日期與開始時間</label><input id="timeInput" type="datetime-local" step="1800" aria-describedby="timeInputHint"><div class="field-hint" id="timeInputHint">可選擇日期與整點／半點，分鐘僅提供 00 或 30。</div></div>
             <div class="field"><label for="locationInput">地點或大概區域</label><input id="locationInput" type="text" placeholder="例如：台中西區、台中車站附近；暫時不需填完整地址"><div class="field-hint">線上陪聊可填寫「線上」。請勿在初步詢問時提供不必要的個人敏感資訊。</div></div>
             <div class="field"><label for="hoursInput">預計服務時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"></div>
             <div class="field" id="fareField"><label for="fareInput">預估交通費（元）</label><input id="fareInput" type="number" min="0" step="10" placeholder="不確定可先填 0"><div class="field-hint">交通費另計，最後依實際交通方式確認。</div></div>
