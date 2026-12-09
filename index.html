@@ -83,18 +83,13 @@
     .service-item p { margin: 0; color: var(--color-text-muted); font-size: 15px; }
     /* 首頁價格卡：三種服務各用明亮的柔和彩色，讓金額成為視覺焦點 */
     .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .price-item {
-      min-width: 0; min-height: 190px; padding: 24px 16px 20px;
-      border: 1px solid transparent; border-radius: 18px;
-      text-align: center; box-shadow: 0 8px 22px rgba(54, 76, 48, .06);
-    }
-    .price-item:nth-child(1) { background: #EFF8D9; border-color: #DCECB8; }
-    .price-item:nth-child(2) { background: #FFF0DF; border-color: #FFE0C5; }
-    .price-item:nth-child(3) { background: #FFE9EB; border-color: #F9D4D9; }
-    .price-item h3 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
-    .price { margin: 10px 0 0; color: #244D35; font-size: clamp(34px, 4vw, 46px); font-weight: 800; letter-spacing: -.045em; line-height: 1.2; white-space: nowrap; }
-    .price small { display: block; margin-top: 5px; color: #526B58; font-size: 14px; font-weight: 600; letter-spacing: 0; }
-    .price-item p { margin: 8px 0 0; color: #637568; font-size: 13px; }
+    /* 三種服務共用一致的卡片語言，以留白與細節建立質感。 */
+    .price-item { position: relative; min-width: 0; min-height: 184px; padding: 26px 16px 22px; border: 1px solid #E4E9DF; border-radius: 12px; background: #fff; text-align: center; box-shadow: 0 8px 24px rgba(38,58,45,.045); }
+    .price-item::before { content: ""; position: absolute; top: -1px; left: 50%; width: 34px; height: 3px; transform: translateX(-50%); background: var(--color-primary); }
+    .price-item h3 { margin: 0; color: var(--color-text-muted); font-size: 15px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+    .price { margin: 15px 0 0; color: var(--color-primary-dark); font-size: clamp(34px,4vw,44px); font-weight: 700; letter-spacing: -.045em; line-height: 1.2; white-space: nowrap; }
+    .price small { display: block; margin-top: 5px; color: var(--color-text-muted); font-size: 13px; font-weight: 500; letter-spacing: 0; }
+    .price-item p { margin: 10px 0 0; color: var(--color-text-muted); font-size: 12px; }
     .pricing-foot { margin-top: 24px; color: var(--color-text-muted); font-size: 14px; }
     .text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 16px; border: 1px solid var(--color-accent); border-radius: 3px; background: var(--color-warm-surface); color: var(--color-text); font-weight: 600; text-underline-offset: 5px; cursor: pointer; }
     .text-link:hover { background: var(--color-butter); }
@@ -126,6 +121,11 @@
       border-radius: 3px; background: #fff; color: var(--color-text); font-size: 16px;
     }
     .field textarea { min-height: 92px; resize: vertical; }
+    .date-time-fields { display: grid; grid-template-columns: 1.2fr .8fr; gap: 10px; }
+    .fare-input-wrap { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 13px; border: 1px solid #D9DED6; border-radius: 3px; background: #fff; }
+    .fare-input-wrap span { color: var(--color-text-muted); font-size: 14px; white-space: nowrap; }
+    .fare-input-wrap input { min-height: 44px; padding: 8px 0; border: 0; text-align: right; }
+    .fare-input-wrap input:focus { outline: 0; }
     .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid rgba(83,99,79,.2); border-color: var(--color-primary-dark); }
     .field-hint { margin-top: 5px; color: var(--color-text-muted); font-size: 12px; }
     .estimate { position: sticky; top: 100px; padding: 24px; background: var(--color-surface); }
@@ -173,7 +173,8 @@
       section { padding: 58px 0; }
       .service-grid { grid-template-columns: 1fr; gap: 22px; }
       .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-      .price-item { min-height: 150px; padding: 18px 4px 14px; border-radius: 14px; }
+      .price-item { min-height: 150px; padding: 18px 4px 14px; border-radius: 10px; }
+      .date-time-fields { grid-template-columns: 1fr; gap: 8px; }
       .price-item h3 { font-size: clamp(11px, 3.2vw, 14px); letter-spacing: -.04em; }
       .price { margin-top: 12px; font-size: clamp(21px, 6vw, 29px); }
       .price small { margin-top: 4px; font-size: 11px; }
@@ -308,11 +309,10 @@
           <form class="booking-form" id="bookingForm">
             <div class="field"><label for="serviceType">服務類型</label><select id="serviceType"><option value="onsite">線下陪伴</option><option value="voice">語音陪聊</option><option value="text">文字陪聊</option></select></div>
             <div class="field"><label for="taskInput">想委託的內容</label><textarea id="taskInput" placeholder="例如：陪同看診、吃飯聊天、逛街購物，或其他安排"></textarea></div>
-            <div class="field"><label for="dateInput">預計日期</label><input id="dateInput" type="date" aria-describedby="timeInputHint"></div>
-            <div class="field"><label for="startTimeInput">開始時間</label><select id="startTimeInput"><option value="">請選擇時間</option></select><div class="field-hint" id="timeInputHint">每 30 分鐘一個時段，只能選擇整點或半點。</div></div>
-            <div class="field"><label for="locationInput">地點或大概區域</label><input id="locationInput" type="text" placeholder="例如：台中西區、台中車站附近；暫時不需填完整地址"><div class="field-hint">線上陪聊可填寫「線上」。請勿在初步詢問時提供不必要的個人敏感資訊。</div></div>
-            <div class="field"><label for="hoursInput">預計服務時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"></div>
-            <div class="field"><label for="travelInput">交通與行程安排（選填）</label><textarea id="travelInput" placeholder="例如：從台中北區出發、需要跨兩個地點、希望搭乘大眾運輸等"></textarea><div class="field-hint">交通費會依出發區域、移動距離、交通方式及來回需求事前確認。</div></div>
+            <div class="field"><label for="dateInput">預約日期與時間</label><div class="date-time-fields"><input id="dateInput" type="date" aria-label="預約日期"><select id="startTimeInput" aria-label="開始時間"><option value="">選擇時間</option></select></div><div class="field-hint" id="timeInputHint">每 30 分鐘一個時段，只能選擇整點或半點。</div></div>
+            <div class="field"><label for="locationInput">地點</label><input id="locationInput" type="text" placeholder="例如：台中西區、綠美圖附近"><div class="field-hint">初步詢問提供區域或公共場所名稱即可。</div></div>
+            <div class="field"><label for="hoursInput">預約時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"></div>
+            <div class="field" id="fareField"><label for="fareInput">交通費</label><div class="fare-input-wrap"><span>NT$</span><input id="fareInput" type="number" min="0" step="10" value="100" inputmode="numeric"><span>元</span></div><div class="field-hint">預設 $100，可依實際交通需求調整。</div></div>
             <div class="field"><label for="extraInput">其他需求（選填）</label><textarea id="extraInput" placeholder="例如：是否有跨地點安排、需要事前準備的事項"></textarea></div>
           </form>
           <aside class="estimate" aria-live="polite">
@@ -408,11 +408,11 @@
     function getEstimate() {
       const serviceType = $("serviceType").value;
       const hours = Number.parseFloat($("hoursInput").value);
-      const fare = null; // 交通費由雙方事前確認，未確認前不以 $0 顯示。
+      const fare = serviceType === "onsite" ? Math.max(0, Number.parseFloat($("fareInput").value) || 0) : 0; // 線下交通費預設 100 元，可由委託人調整。
       const rate = serviceType === "onsite" ? 300 : serviceType === "voice" ? 200 : 150;
       const isValidHours = Number.isFinite(hours) && hours > 0 && hours <= (serviceType === "onsite" ? 10 : 24);
       const serviceFee = isValidHours ? Math.round(hours * rate) : null;
-      const total = serviceFee;
+      const total = serviceFee === null ? null : serviceFee + (serviceType === "onsite" ? fare : 0);
       return { serviceType, hours, fare, rate, serviceFee, total };
     }
 
@@ -423,18 +423,18 @@
     function updateEstimate() {
       const type = $("serviceType").value;
       const onsite = type === "onsite";
-      $("travelInput").closest(".field").hidden = !onsite;
+      $("fareField").hidden = !onsite;
       $("locationInput").placeholder = onsite ? "例如：台中西區、台中車站附近；暫時不需填完整地址" : "線上";
       const estimate = getEstimate();
 
-      $("fareEstimate").textContent = onsite ? "另行確認" : "不適用";
+      $("fareEstimate").textContent = onsite ? formatMoney(estimate.fare) : "不適用";
       $("serviceEstimate").textContent = estimate.serviceFee === null ? "待填寫時數" : formatMoney(estimate.serviceFee);
       $("totalEstimate").textContent = estimate.total === null ? "待填寫" : formatMoney(estimate.total);
       $("depositEstimate").textContent = "最終報價確認後計算";
       $("totalLarge").textContent = estimate.total === null ? "$ —" : formatMoney(estimate.total);
 
       if (onsite) {
-        $("estimateNote").textContent = "線下先以基本陪伴 $300／小時估算。一般協助為 $400～500／小時，高複雜度為 $600／小時。交通費另行確認，最終報價確認後再計算訂金。";
+        $("estimateNote").textContent = "線下先以基本陪伴 $300／小時估算。一般協助為 $400～500／小時，高複雜度為 $600／小時。交通費預設 $100，可依實際安排調整。";
       } else {
         $("estimateNote").textContent = (type === "voice" ? "語音陪聊 $200／小時。" : "文字陪聊 $150／小時。") + "線上服務不計交通費，最終時段與費用仍需雙方確認。";
       }
@@ -489,8 +489,8 @@
       } else {
         lines.push(serviceLabel + "：" + formatMoney(estimate.serviceFee));
         if (isOnsite) {
-          lines.push("車資：待確認");
-          lines.push("預估總額：" + formatMoney(estimate.serviceFee) + "（車資另計）");
+          lines.push("車資：" + formatMoney(estimate.fare));
+          lines.push("預估總額：" + formatMoney(estimate.total));
         } else {
           lines.push("預估總額：" + formatMoney(estimate.serviceFee));
         }
