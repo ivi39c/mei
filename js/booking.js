@@ -6,19 +6,52 @@ function formatMoney(value) {
   return "$" + Math.round(value).toLocaleString("zh-TW");
 }
 
-// 設定日期時間選擇器的最早可選時段，避免選到已經過去的時間。
+// 初始化整合式日期時間欄位，時間選項固定為每小時的 00 與 30 分。
 function initAppointmentPicker() {
-  const picker = $("appointmentInput");
-  if (!picker) return;
+  const dateInput = $("dateInput");
+  const timeSelect = $("startTimeInput");
+  if (!dateInput || !timeSelect) return;
 
-  const now = new Date();
-  const localOffset = now.getTimezoneOffset() * 60000;
-  const localNow = new Date(now.getTime() - localOffset);
-  // 將最早時間對齊下一個半小時，避免提供已經開始的時段。
-  localNow.setSeconds(0, 0);
-  localNow.setMinutes(localNow.getMinutes() < 30 ? 30 : 0);
-  if (localNow.getMinutes() === 0) localNow.setHours(localNow.getHours() + 1);
-  picker.min = localNow.toISOString().slice(0, 16);
+  // 使用本地日期設定最早可選日期，避免 UTC 時區造成日期偏移。
+  const today = new Date();
+  const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+    .toISOString().slice(0, 10);
+  dateInput.min = localDate;
+
+  // 建立 00:00 至 23:30 的時間選項，分鐘只會出現 00 或 30。
+  for (let hour = 0; hour < 24; hour += 1) {
+    for (const minute of ["00", "30"]) {
+      const value = String(hour).padStart(2, "0") + ":" + minute;
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      timeSelect.appendChild(option);
+    }
+  }
+
+  // 若選擇今天，停用已經過去的時段，並將可選時間對齊下一個半小時。
+  function refreshAvailableTimes() {
+    const selectedDate = dateInput.value;
+    const current = new Date();
+    const selectedIsToday = selectedDate === localDate;
+    const earliest = new Date(current);
+    earliest.setSeconds(0, 0);
+    const remainder = earliest.getMinutes() < 30 ? 30 - earliest.getMinutes() : 60 - earliest.getMinutes();
+    earliest.setMinutes(earliest.getMinutes() + remainder);
+
+    Array.from(timeSelect.options).forEach((option) => {
+      if (!option.value) return;
+      const [hour, minute] = option.value.split(":").map(Number);
+      const optionMinutes = hour * 60 + minute;
+      const earliestMinutes = earliest.getHours() * 60 + earliest.getMinutes();
+      option.disabled = selectedIsToday && optionMinutes < earliestMinutes;
+    });
+
+    if (timeSelect.selectedOptions[0]?.disabled) timeSelect.value = "";
+  }
+
+  dateInput.addEventListener("change", refreshAvailableTimes);
+  refreshAvailableTimes();
 }
 
 // 依服務類型與時數計算服務費及交通費。
@@ -57,19 +90,17 @@ function buildBookingMessage() {
   const estimate = getEstimate();
   const isOnsite = estimate.serviceType === "onsite";
   const serviceLabel = isOnsite ? "線下陪伴" : estimate.serviceType === "voice" ? "語音陪聊" : "文字陪聊";
-  const appointmentValue = $("appointmentInput").value;
+  const dateValue = $("dateInput").value;
+  const timeValue = $("startTimeInput").value;
   const hours = Number.isFinite(estimate.hours) && estimate.hours > 0 ? estimate.hours : null;
 
-  // 直接從 datetime-local 取得本地日期與時間，不進行 UTC 時區轉換。
+  // 日期與時間分欄讀取，組成預約訊息時仍以同一個預約時段呈現。
   let dateText = "尚未指定";
-  let timeValue = "";
-  if (appointmentValue) {
-    const [datePart, timePart] = appointmentValue.split("T");
-    const [year, month, day] = datePart.split("-").map(Number);
+  if (dateValue) {
+    const [year, month, day] = dateValue.split("-").map(Number);
     const localDate = new Date(year, month - 1, day);
     const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
     dateText = month + "/" + day + "（" + weekdays[localDate.getDay()] + "）";
-    timeValue = timePart || "";
   }
 
   // 已填開始時間與時數時，自動推算預計結束時間。
