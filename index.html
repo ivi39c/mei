@@ -424,12 +424,13 @@
       const type = $("serviceType").value;
       const onsite = type === "onsite";
       $("fareField").hidden = !onsite;
+      $("locationInput").closest(".field").hidden = !onsite;
       $("locationInput").placeholder = onsite ? "例如：台中西區、台中車站附近；暫時不需填完整地址" : "線上";
       const estimate = getEstimate();
 
       $("fareEstimate").textContent = onsite ? formatMoney(estimate.fare) : "不適用";
       $("serviceEstimate").textContent = estimate.serviceFee === null ? "待填寫時數" : formatMoney(estimate.serviceFee);
-      $("totalEstimate").textContent = estimate.total === null ? "待填寫" : formatMoney(estimate.total);
+      $("totalEstimate").textContent = estimate.serviceFee === null ? "待填寫" : formatMoney(estimate.serviceFee);
       $("depositEstimate").textContent = "最終報價確認後計算";
       $("totalLarge").textContent = estimate.total === null ? "$ —" : formatMoney(estimate.total);
 
