@@ -1,8 +1,8 @@
-/* 預約日期與時間欄位：共用同一列，日期約占三分之二、時間約占三分之一。 */
+/* 預約日期與時間欄位：一般手機與桌機同列，日期約占三分之二。 */
 .booking-date-time-grid {
   display: grid;
-  /* minmax(0, ...) 允許 Grid 子欄位縮小，避免原生日期控制項撐開容器。 */
-  grid-template-columns: minmax(0, 2fr) minmax(76px, 1fr);
+  /* minmax(0, ...) 允許欄位縮小，避免原生控制項撐開 Grid。 */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   align-items: start;
   gap: 10px;
   width: 100%;
@@ -42,7 +42,7 @@
 }
 
 .booking-date-time-grid .appointment-control input[type="date"] {
-  /* 保留瀏覽器原生日期彈窗與鍵盤操作，只約束輸入框本身的尺寸。 */
+  /* 保留 iOS 原生日曆與輔助操作，避免縮放字級造成 Safari 自動放大。 */
   appearance: auto;
   -webkit-appearance: auto;
   min-inline-size: 0;
@@ -85,10 +85,10 @@
   border-color: #91B77D;
 }
 
-/* 小螢幕維持同列比例，縮小欄距與內距，不切換成上下排列。 */
+/* 小螢幕保留 2:1 比例，減少欄距與內距。 */
 @media (max-width: 760px) {
   .booking-date-time-grid {
-    grid-template-columns: minmax(0, 2fr) minmax(76px, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 8px;
   }
 
@@ -104,5 +104,13 @@
 
   .booking-date-time-grid .appointment-control select {
     padding-inline: 6px 4px;
+  }
+}
+
+/* 極窄螢幕才改為上下排列，避免 iOS 原生日期文字與日曆圖示互相擠壓。 */
+@media (max-width: 350px) {
+  .booking-date-time-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 }
