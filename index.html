@@ -408,7 +408,7 @@
     function getEstimate() {
       const serviceType = $("serviceType").value;
       const hours = Number.parseFloat($("hoursInput").value);
-      const fare = 0; // 交通費待雙方確認，不在前端自行估價。
+      const fare = null; // 交通費由雙方事前確認，未確認前不以 $0 顯示。
       const rate = serviceType === "onsite" ? 300 : serviceType === "voice" ? 200 : 150;
       const isValidHours = Number.isFinite(hours) && hours > 0 && hours <= (serviceType === "onsite" ? 10 : 24);
       const serviceFee = isValidHours ? Math.round(hours * rate) : null;
@@ -440,29 +440,63 @@
       }
     }
 
-    // 將表單內容整理成可複製並傳送至官方 LINE 的詢問文字。
+    // 將表單整理成精簡預約訊息，依服務類型顯示必要欄位。
     function buildBookingMessage() {
       const estimate = getEstimate();
-      const serviceLabel = estimate.serviceType === "onsite" ? "線下陪伴" : estimate.serviceType === "voice" ? "語音陪聊" : "文字陪聊";
+      const isOnsite = estimate.serviceType === "onsite";
+      const serviceLabel = isOnsite ? "實體陪伴" : estimate.serviceType === "voice" ? "語音陪聊" : "文字陪聊";
       const dateValue = $("dateInput").value;
       const timeValue = $("startTimeInput").value;
-      const dateText = dateValue && timeValue ? dateValue + " " + timeValue : dateValue || "尚未指定";
-      const amountText = estimate.total === null
-        ? "待依服務時數確認"
-        : "服務費 " + formatMoney(estimate.serviceFee) + "，交通費預估 " + formatMoney(estimate.fare) + "，預估總額 " + formatMoney(estimate.total) + "，訂金預估 " + formatMoney(Math.round(estimate.total * 0.5)) + "，尾款預估 " + formatMoney(estimate.total - Math.round(estimate.total * 0.5));
+      const hours = Number.isFinite(estimate.hours) && estimate.hours > 0 ? estimate.hours : null;
 
-      return [
+      // 使用本地日期解析，避免 ISO 日期被時區轉換成前一天。
+      let dateText = "尚未指定";
+      if (dateValue) {
+        const [year, month, day] = dateValue.split("-").map(Number);
+        const localDate = new Date(year, month - 1, day);
+        const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+        dateText = (month + "/" + day + "（" + weekdays[localDate.getDay()] + "）");
+      }
+
+      // 有開始時間與時數時，計算預計結束時間。
+      let timeText = timeValue || "尚未指定";
+      if (timeValue && hours !== null) {
+        const [startHour, startMinute] = timeValue.split(":").map(Number);
+        const endMinutes = startHour * 60 + startMinute + Math.round(hours * 60);
+        const endHour = Math.floor(endMinutes / 60) % 24;
+        const endMinute = endMinutes % 60;
+        const formatTime = (hour, minute) => String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
+        timeText = formatTime(startHour, startMinute) + "～" + formatTime(endHour, endMinute);
+      }
+
+      const durationText = hours === null ? "" : "（" + hours + " 小時）";
+      const lines = [
         "出租小梅｜預約詢問",
-        "服務類型：" + serviceLabel,
-        "委託內容：" + ($("taskInput").value.trim() || "尚未填寫"),
-        "預計日期與開始時間：" + dateText,
-        "地點／區域：" + ($("locationInput").value.trim() || (estimate.serviceType === "onsite" ? "尚未填寫" : "線上")),
-        "預計時數：" + (Number.isFinite(estimate.hours) && estimate.hours > 0 ? estimate.hours + " 小時" : "尚未填寫"),
-        "交通與行程安排：" + ($("travelInput").value.trim() || (estimate.serviceType === "onsite" ? "待確認" : "線上，無交通費")),
-        "其他需求：" + ($("extraInput").value.trim() || "無"),
-        "費用試算：" + (estimate.total === null ? "待依服務時數確認，交通費另行確認" : "服務費小計（未含交通）" + formatMoney(estimate.total) + "；交通費另行確認，最終訂金依確認後總報價計算"),
-        "以上為初步詢問，請協助確認可預約時段與最終報價。"
-      ].join("\n");
+        "",
+        "委託任務：" + ($("taskInput").value.trim() || "尚未填寫"),
+        "委託時間：" + dateText + " " + timeText + durationText
+      ];
+
+      // 線下服務才顯示地點與車資；交通費尚未確認時明確標示待確認。
+      if (isOnsite) {
+        lines.push("委託地點：" + ($("locationInput").value.trim() || "尚未填寫"));
+      }
+
+      lines.push("", "費用試算：");
+      if (estimate.serviceFee === null) {
+        lines.push(serviceLabel + "：待填寫服務時數");
+        lines.push("預估總額：待確認");
+      } else {
+        lines.push(serviceLabel + "：" + formatMoney(estimate.serviceFee));
+        if (isOnsite) {
+          lines.push("車資：待確認");
+          lines.push("預估總額：" + formatMoney(estimate.serviceFee) + "（車資另計）");
+        } else {
+          lines.push("預估總額：" + formatMoney(estimate.serviceFee));
+        }
+      }
+
+      return lines.join("\\n");
     }
 
     // 使用瀏覽器剪貼簿 API，若不可用則提示手動複製。
