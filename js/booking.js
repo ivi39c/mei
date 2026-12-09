@@ -32,6 +32,19 @@ function initAppointmentPicker() {
   // 若選擇今天，停用已經過去的時段，並將可選時間對齊下一個半小時。
   function refreshAvailableTimes() {
     const selectedDate = dateInput.value;
+    // 日期尚未選定前，鎖定時間欄位，避免產生不完整的預約時段。
+    if (!selectedDate) {
+      timeSelect.value = "";
+      timeSelect.disabled = true;
+      timeSelect.options[0].textContent = "請先選擇日期";
+      Array.from(timeSelect.options).forEach((option) => {
+        if (option.value) option.disabled = true;
+      });
+      return;
+    }
+
+    timeSelect.disabled = false;
+    timeSelect.options[0].textContent = "選擇開始時間";
     const current = new Date();
     const selectedIsToday = selectedDate === localDate;
     const earliest = new Date(current);
