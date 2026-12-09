@@ -125,3 +125,80 @@
     gap: 12px;
   }
 }
+
+
+/* 預約表單尺寸收斂：日期、時間與一般欄位使用一致的單行高度。 */
+.booking-date-time-grid {
+  /* 讓左右欄位拉伸至相同高度，避免原生 date/select 高度不一致。 */
+  align-items: stretch;
+}
+
+.booking-date-time-grid > .appointment-control {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.booking-date-time-grid .appointment-control input[type="date"],
+.booking-date-time-grid .appointment-control select {
+  /* 明確指定 height，避免 Safari 只遵守 min-height 而保留原生高度差。 */
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  flex: 0 0 50px;
+  box-sizing: border-box;
+}
+
+.booking-date-time-grid .appointment-control select {
+  padding: 0 6px;
+}
+
+/* 所有預約輸入框採一致高度；多行內容仍可由使用者自行拉高。 */
+.booking-form .field input,
+.booking-form .field select,
+.booking-form .field textarea {
+  box-sizing: border-box;
+  min-height: 50px;
+  height: 50px;
+  font-size: 16px;
+}
+
+.booking-form .field textarea {
+  /* 委託內容與其他欄位初始同為單行高度，保留手動擴大的能力。 */
+  min-height: 50px;
+  height: 50px;
+  padding-block: 13px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.booking-form .field input::placeholder,
+.booking-form .field textarea::placeholder {
+  /* 提示字降低一級，避免與欄位標籤搶視覺焦點。 */
+  font-size: 14px;
+  line-height: 1.4;
+  color: #A2AAA2;
+}
+
+@media (max-width: 760px) {
+  .booking-date-time-grid .appointment-control input[type="date"],
+  .booking-date-time-grid .appointment-control select {
+    height: 50px;
+    min-height: 50px;
+    max-height: 50px;
+    flex-basis: 50px;
+  }
+
+  .booking-form .field input,
+  .booking-form .field select,
+  .booking-form .field textarea {
+    height: 50px;
+    min-height: 50px;
+    font-size: 16px;
+  }
+
+  .booking-form .field input::placeholder,
+  .booking-form .field textarea::placeholder {
+    font-size: 14px;
+  }
+}
