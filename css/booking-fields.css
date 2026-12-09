@@ -1,0 +1,93 @@
+/* 預約日期與時間欄位：桌機與手機共用 2:1 比例，避免原生日期控制項撐破版面。 */
+.booking-date-time-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.booking-date-time-grid > .appointment-control {
+  width: 100%;
+  min-width: 0;
+}
+
+.booking-date-time-grid .appointment-control > label {
+  display: block;
+  margin: 0 0 5px;
+}
+
+.booking-date-time-grid .appointment-control input,
+.booking-date-time-grid .appointment-control select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 50px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 9px;
+  border: 1px solid #D9E1D5;
+  border-radius: 6px;
+  background-color: #fff;
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.booking-date-time-grid .appointment-control input[type="date"] {
+  appearance: auto;
+  -webkit-appearance: auto;
+  overflow: hidden;
+  padding-inline: 8px;
+  color-scheme: light;
+}
+
+.booking-date-time-grid .appointment-control input[type="date"]::-webkit-datetime-edit {
+  padding: 0;
+}
+
+.booking-date-time-grid .appointment-control input[type="date"]::-webkit-calendar-picker-indicator {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+}
+
+.booking-date-time-grid .appointment-control select {
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.booking-date-time-grid .appointment-control select:disabled {
+  background-color: #F6F7F4;
+  color: #9AA49A;
+  cursor: not-allowed;
+}
+
+.booking-date-time-grid .appointment-control input:focus-visible,
+.booking-date-time-grid .appointment-control select:focus-visible {
+  outline: 2px solid #91B77D;
+  outline-offset: 2px;
+  border-color: #91B77D;
+}
+
+@media (max-width: 760px) {
+  /* 手機維持同列 2:1，欄位可依實際容器縮小，不再切換成上下排列。 */
+  .booking-date-time-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .booking-date-time-grid .appointment-control input,
+  .booking-date-time-grid .appointment-control select {
+    min-height: 50px;
+    padding-inline: 7px;
+    font-size: 16px;
+  }
+
+  .booking-date-time-grid .appointment-control input[type="date"] {
+    padding-inline: 6px;
+  }
+}
