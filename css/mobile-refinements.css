@@ -625,16 +625,27 @@ dialog#plansDialog {
 }
 
 
-/* 日期與時間欄位依整體寬度計算：左右各留 4px，欄位間距 4px，剩餘寬度按 2:1 分配。 */
+/* 日期與時間依實際可用寬度配置，時間欄保留足夠寬度顯示時段。 */
 .appointment-fields {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 4px;
-  padding-inline: 4px;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 0.72fr);
+  gap: 10px;
+  padding-inline: 0;
 }
 @media (max-width: 760px) {
   .appointment-fields {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: 4px;
-    padding-inline: 4px;
+    grid-template-columns: minmax(0, 1fr) minmax(112px, 0.72fr);
+    gap: 9px;
+    padding-inline: 0;
   }
+}
+
+
+/* 關閉中的原生 dialog 必須保持隱藏，避免計價內容被當成一般頁面內容顯示。 */
+dialog#plansDialog:not([open]) {
+  display: none;
+}
+
+/* 僅在透過 showModal() 開啟時，才套用彈窗所需的 flex 排版。 */
+dialog#plansDialog[open] {
+  display: flex;
 }
