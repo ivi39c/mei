@@ -13,8 +13,7 @@
 .booking-date-time-grid > .appointment-control {
   width: 100%;
   min-width: 0;
-  /* iOS Safari 的原生日期控制項可能繪製超出 Grid 軌道，限制在各自欄位內。 */
-  overflow: hidden;
+  /* 不裁切原生日期選擇器的日曆圖示與鍵盤焦點外框。 */
 }
 
 .booking-date-time-grid .appointment-control > label {
@@ -54,14 +53,16 @@
   max-width: 100%;
   max-inline-size: 100%;
   box-sizing: border-box;
-  overflow: hidden;
-  padding-inline: 5px;
+  /* WebKit Bug 301648：iOS 對帶 padding 的 date/time 欄位可能錯算 100% 寬度。 */
+  overflow: visible;
+  padding: 0;
   color-scheme: light;
   text-align: left;
 }
 
 .booking-date-time-grid .appointment-control input[type="date"]::-webkit-datetime-edit {
-  padding: 0;
+  /* 將文字留白放在內部編輯區，避免對原生 input 本體套用 padding。 */
+  padding: 0 4px;
 }
 
 .booking-date-time-grid .appointment-control input[type="date"]::-webkit-date-and-time-value {
@@ -108,7 +109,8 @@
   }
 
   .booking-date-time-grid .appointment-control input[type="date"] {
-    padding-inline: 5px;
+    /* 僅控制內部日期文字留白，input 本體維持零 padding。 */
+    padding: 0;
   }
 
   .booking-date-time-grid .appointment-control select {
