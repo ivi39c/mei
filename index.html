@@ -231,11 +231,11 @@
       <div class="container">
         <div class="section-heading"><div class="eyebrow">PRICING</div><h2>清楚的價格，彈性的安排</h2><p>線下服務依行程內容、複雜度與所需配合程度確認級距。預約表單會先以基本費率估算，最後報價由小梅確認。</p></div>
         <div class="pricing-grid">
-          <div class="price-item"><h3>線下陪伴</h3><div class="price">$300<small> 起／小時</small></div></div>
-          <div class="price-item"><h3>語音陪聊</h3><div class="price">$200<small>／小時</small></div></div>
-          <div class="price-item"><h3>文字陪聊</h3><div class="price">$150<small>／小時</small></div></div>
+          <div class="price-item"><h3>基本陪伴</h3><div class="price">$300<small>／小時</small></div><p>吃飯、喝咖啡、散步、一般聊天等單一日常活動。</p></div>
+          <div class="price-item"><h3>一般協助</h3><div class="price">$400～500<small>／小時</small></div><p>就醫陪同、多項任務、跨地點移動或需要行程協調。</p></div>
+          <div class="price-item"><h3>高複雜度</h3><div class="price">$600<small>／小時</small></div><p>需事前規劃、密集行程，或需要高度配合與準備。</p></div>
         </div>
-        <p class="pricing-foot">線下服務依行程內容與複雜度確認最終級距；交通費及必要支出另計。</p>
+        <p class="pricing-foot">以上為線下服務費率。實際級距由小梅依委託內容、行程安排與準備需求確認；交通費及必要支出另計。</p>
         <button class="text-link" type="button" id="openPlans">查看計價細節 ↗</button>
       </div>
     </section>
@@ -247,15 +247,7 @@
           <div class="info-item payment-info">
             <h3>付款方式</h3>
             <p>可選擇銀行轉帳或現金。確認服務內容、時段與報價後，需支付總費用 50% 作為訂金；收到訂金後才正式保留時段。尾款於服務結束後支付。</p>
-            <div class="payment-options" role="group" aria-label="選擇付款方式">
-              <button type="button" class="payment-option active" data-payment="transfer" aria-pressed="true">銀行轉帳</button>
-              <button type="button" class="payment-option" data-payment="cash" aria-pressed="false">現金</button>
-            </div>
-            <div class="payment-detail" id="paymentDetail" aria-live="polite">
-              <strong>銀行轉帳</strong>
-              <p>確認預約與報價後，小梅會透過官方 LINE 提供轉帳帳號及 QR Code，避免公開個人金融資料。收到訂金後即正式保留時段。</p>
-              <a href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">前往 LINE 確認付款資訊 ↗</a>
-            </div>
+            <p>可使用銀行轉帳或現金。確認服務內容、時段與最終報價後，需支付總費用 50% 作為訂金；收到訂金後才正式保留時段。尾款於服務結束後支付。付款細節會在確認預約時再討論。</p>
           </div>
           <div class="info-item"><h3>取消規則</h3><p>若於預約開始前 24 小時內取消，訂金不予退還。其他取消或改期情況請盡早聯繫，個別確認安排。</p></div>
           <div class="info-item"><h3>交通與額外支出</h3><p>交通費依實際交通方式與距離另計，門票、餐費及其他必要支出由委託人負擔，並於事前確認。</p></div>
@@ -299,18 +291,17 @@
             <div class="field"><label for="startTimeInput">開始時間</label><select id="startTimeInput"><option value="">請選擇時間</option></select><div class="field-hint" id="timeInputHint">每 30 分鐘一個時段，只能選擇整點或半點。</div></div>
             <div class="field"><label for="locationInput">地點或大概區域</label><input id="locationInput" type="text" placeholder="例如：台中西區、台中車站附近；暫時不需填完整地址"><div class="field-hint">線上陪聊可填寫「線上」。請勿在初步詢問時提供不必要的個人敏感資訊。</div></div>
             <div class="field"><label for="hoursInput">預計服務時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"></div>
-            <div class="field" id="fareField"><label for="fareInput">預估交通費（元）</label><input id="fareInput" type="number" min="0" step="10" placeholder="不確定可先填 0"><div class="field-hint">交通費另計，最後依實際交通方式確認。</div></div>
+            <div class="field"><label for="travelInput">交通與行程安排（選填）</label><textarea id="travelInput" placeholder="例如：從台中北區出發、需要跨兩個地點、希望搭乘大眾運輸等"></textarea><div class="field-hint">交通費會依出發區域、移動距離、交通方式及來回需求事前確認。</div></div>
             <div class="field"><label for="extraInput">其他需求（選填）</label><textarea id="extraInput" placeholder="例如：是否有跨地點安排、需要事前準備的事項"></textarea></div>
           </form>
           <aside class="estimate" aria-live="polite">
             <h3>費用預估</h3>
             <div class="estimate-row"><span>服務費</span><span id="serviceEstimate">待填寫</span></div>
-            <div class="estimate-row"><span>交通費</span><span id="fareEstimate">$0</span></div>
-            <div class="estimate-row"><span>預估總額</span><span id="totalEstimate">待填寫</span></div>
-            <div class="estimate-row"><span>訂金（50%）</span><span id="depositEstimate">待填寫</span></div>
-            <div class="estimate-row"><span>服務結束後尾款</span><span id="balanceEstimate">待填寫</span></div>
+            <div class="estimate-row"><span>交通費</span><span id="fareEstimate">另行確認</span></div>
+            <div class="estimate-row"><span>服務費小計（未含交通）</span><span id="totalEstimate">待填寫</span></div>
+            <div class="estimate-row"><span>訂金與尾款</span><span id="depositEstimate">報價確認後計算</span></div>
             <div class="estimate-total"><span>預估金額</span><strong id="totalLarge">$ —</strong></div>
-            <p class="estimate-note" id="estimateNote">線下先以 $300／小時估算，實際級距由小梅依內容確認。交通費及其他必要支出另計。</p>
+            <p class="estimate-note" id="estimateNote">線下先以基本陪伴 $300／小時估算。一般協助為 $400～500／小時，高複雜度為 $600／小時。交通費另行確認，最終報價確認後再計算訂金。</p>
             <div class="estimate-actions">
               <button class="button button-primary" type="button" id="copyBooking">複製預約資訊</button>
               <a class="button button-secondary" id="lineBooking" href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a>
@@ -342,14 +333,16 @@
     </div>
   </footer>
 
-  <div class="mobile-cta"><a class="button button-primary" href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a></div>
+  <div class="mobile-cta"><a class="button button-primary" href="#booking">告訴我你的安排</a></div>
 
   <dialog id="plansDialog" aria-labelledby="plansTitle">
     <div class="dialog-content">
       <div class="dialog-head"><h2 id="plansTitle">服務計價細節</h2><button class="dialog-close" type="button" id="closePlans" aria-label="關閉">×</button></div>
-      <div class="plan"><h3>線下陪伴 · 依服務複雜度</h3><p>基本陪伴：<strong>$300／小時</strong></p><p>一般協助：$400～500／小時；高複雜度：$600／小時。</p><p>語音陪聊：$200／小時；文字陪聊：$150／小時。</p></div>
-      <div class="plan"><h3>半日方案 · 6 小時</h3><p>基本級距：<strong>$1,800 起</strong></p><p>一般協助：$2,400～3,000；高複雜度：$3,600。</p></div>
-      <div class="plan"><h3>全天方案 · 8 小時</h3><p>基本級距：<strong>$2,400 起</strong></p><p>一般協助：$3,200～4,000；高複雜度：$4,800。</p></div>
+      <div class="plan"><h3>基本陪伴 · $300／小時</h3><p>適合單一、輕量的日常活動，例如吃飯、喝咖啡、散步、一般聊天，行程簡單，通常不需要額外事前規劃。</p></div>
+      <div class="plan"><h3>一般協助 · $400～500／小時</h3><p>適合需要多一點協調與配合的安排，例如就醫陪同、多項生活任務、跨地點移動，或需要事先確認流程與時間。</p><p>依地點數量、任務項目、等待與協調程度，由小梅確認適用費率。</p></div>
+      <div class="plan"><h3>高複雜度 · $600／小時</h3><p>適合需要事前規劃、密集行程、高度配合，或需要投入較多準備工作的委託，例如多站點且時間緊湊的行程。</p></div>
+      <div class="plan"><h3>半日方案 · 6 小時</h3><p>基本陪伴：<strong>$1,800 起</strong>。一般協助：$2,400～3,000；高複雜度：$3,600。</p></div>
+      <div class="plan"><h3>全天方案 · 8 小時</h3><p>基本陪伴：<strong>$2,400 起</strong>。一般協助：$3,200～4,000；高複雜度：$4,800。</p></div>
       <div class="plan"><h3>延長與安排</h3><p>延長服務需事前確認，按原服務級距計價。單日原則上不超過 10 小時，超過需個別評估，必要時可能婉拒。</p></div>
       <p class="dialog-note">以上為服務費估算，交通費及門票、餐費等必要支出另計。級距由小梅依行程內容、複雜度與配合需求確認。表單試算僅供初步參考，最終報價以雙方確認為準。</p>
     </div>
@@ -381,21 +374,6 @@
       if (event.target === plansDialog) plansDialog.close();
     });
 
-    // 依委託人選擇切換付款說明；銀行帳號與 QR Code 於確認預約後私下提供。
-    document.querySelectorAll(".payment-option").forEach((button) => {
-      button.addEventListener("click", () => {
-        const isTransfer = button.dataset.payment === "transfer";
-        document.querySelectorAll(".payment-option").forEach((option) => {
-          const selected = option === button;
-          option.classList.toggle("active", selected);
-          option.setAttribute("aria-pressed", String(selected));
-        });
-        $("paymentDetail").innerHTML = isTransfer
-          ? "<strong>銀行轉帳</strong><p>確認預約與報價後，小梅會透過官方 LINE 提供轉帳帳號及 QR Code，避免公開個人金融資料。收到訂金後即正式保留時段。</p><a href=\"https://lin.ee/ZFw2hE7\" target=\"_blank\" rel=\"noopener noreferrer\">前往 LINE 確認付款資訊 ↗</a>"
-          : "<strong>現金付款</strong><p>可事前確認以現金支付訂金及尾款的安排。訂金完成收取後才正式保留時段，尾款於服務結束後支付。</p><p>請在預約確認時先與小梅約定付款方式及時間。</p>";
-      });
-    });
-
     // 切換 Google Calendar 月檢視與週檢視。
     function switchCalendar(mode) {
       $("googleCalendar").src = CALENDAR_BASE_URL + "&mode=" + mode;
@@ -409,11 +387,11 @@
     function getEstimate() {
       const serviceType = $("serviceType").value;
       const hours = Number.parseFloat($("hoursInput").value);
-      const fare = serviceType === "onsite" ? Math.max(0, Number.parseFloat($("fareInput").value) || 0) : 0;
+      const fare = 0; // 交通費待雙方確認，不在前端自行估價。
       const rate = serviceType === "onsite" ? 300 : serviceType === "voice" ? 200 : 150;
       const isValidHours = Number.isFinite(hours) && hours > 0 && hours <= (serviceType === "onsite" ? 10 : 24);
       const serviceFee = isValidHours ? Math.round(hours * rate) : null;
-      const total = serviceFee === null ? null : serviceFee + fare;
+      const total = serviceFee;
       return { serviceType, hours, fare, rate, serviceFee, total };
     }
 
@@ -424,21 +402,18 @@
     function updateEstimate() {
       const type = $("serviceType").value;
       const onsite = type === "onsite";
-      $("fareField").hidden = !onsite;
+      $("travelInput").closest(".field").hidden = !onsite;
       $("locationInput").placeholder = onsite ? "例如：台中西區、台中車站附近；暫時不需填完整地址" : "線上";
       const estimate = getEstimate();
 
-      $("fareEstimate").textContent = formatMoney(estimate.fare);
+      $("fareEstimate").textContent = onsite ? "另行確認" : "不適用";
       $("serviceEstimate").textContent = estimate.serviceFee === null ? "待填寫時數" : formatMoney(estimate.serviceFee);
       $("totalEstimate").textContent = estimate.total === null ? "待填寫" : formatMoney(estimate.total);
-      const deposit = estimate.total === null ? null : Math.round(estimate.total * 0.5);
-      const balance = estimate.total === null ? null : estimate.total - deposit;
-      $("depositEstimate").textContent = deposit === null ? "待確認" : formatMoney(deposit);
-      $("balanceEstimate").textContent = balance === null ? "待確認" : formatMoney(balance);
+      $("depositEstimate").textContent = "最終報價確認後計算";
       $("totalLarge").textContent = estimate.total === null ? "$ —" : formatMoney(estimate.total);
 
       if (onsite) {
-        $("estimateNote").textContent = "線下先以基本級距 $300／小時估算。一般協助為 $400～500／小時，高複雜度為 $600／小時，最終級距由小梅依內容確認。交通費另計。";
+        $("estimateNote").textContent = "線下先以基本陪伴 $300／小時估算。一般協助為 $400～500／小時，高複雜度為 $600／小時。交通費另行確認，最終報價確認後再計算訂金。";
       } else {
         $("estimateNote").textContent = (type === "voice" ? "語音陪聊 $200／小時。" : "文字陪聊 $150／小時。") + "線上服務不計交通費，最終時段與費用仍需雙方確認。";
       }
@@ -462,8 +437,9 @@
         "預計日期與開始時間：" + dateText,
         "地點／區域：" + ($("locationInput").value.trim() || (estimate.serviceType === "onsite" ? "尚未填寫" : "線上")),
         "預計時數：" + (Number.isFinite(estimate.hours) && estimate.hours > 0 ? estimate.hours + " 小時" : "尚未填寫"),
+        "交通與行程安排：" + ($("travelInput").value.trim() || (estimate.serviceType === "onsite" ? "待確認" : "線上，無交通費")),
         "其他需求：" + ($("extraInput").value.trim() || "無"),
-        "費用試算：" + amountText,
+        "費用試算：" + (estimate.total === null ? "待依服務時數確認，交通費另行確認" : "服務費小計（未含交通）" + formatMoney(estimate.total) + "；交通費另行確認，最終訂金依確認後總報價計算"),
         "以上為初步詢問，請協助確認可預約時段與最終報價。"
       ].join("\n");
     }
