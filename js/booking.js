@@ -55,7 +55,7 @@ function initAppointmentPicker() {
       if (!option.value) return;
       const optionDateTime = new Date(selectedDate + "T" + option.value + ":00");
 
-      // 只停用早於或等於現在的時段，避免原本進位邏輯多停用一個時段。
+      // 只停用早於或等於現在的時段，避免多停用一個半小時時段。
       option.disabled = selectedIsToday && optionDateTime <= now;
     });
 
@@ -72,7 +72,11 @@ function getEstimate() {
   const hours = Number.parseFloat($("hoursInput").value);
   const fare = serviceType === "onsite" ? Math.max(0, Number.parseFloat($("fareInput").value) || 0) : 0;
   const rate = serviceType === "onsite" ? 300 : serviceType === "voice" ? 200 : 150;
-  const isValidHours = Number.isFinite(hours) && hours > 0 && hours <= (serviceType === "onsite" ? 10 : 24);
+  const maxHours = serviceType === "onsite" ? 10 : 24;
+
+  // 前端同時檢查最小時數、最大時數與半小時倍數，避免只依賴 HTML step 屬性。
+  const isHalfHourIncrement = Number.isFinite(hours) && Number.isInteger(hours * 2);
+  const isValidHours = Number.isFinite(hours) && hours >= 0.5 && hours <= maxHours && isHalfHourIncrement;
   const serviceFee = isValidHours ? Math.round(hours * rate) : null;
   const total = serviceFee === null ? null : serviceFee + (serviceType === "onsite" ? fare : 0);
   return { serviceType, hours, fare, serviceFee, total };
@@ -81,13 +85,17 @@ function getEstimate() {
 function updateEstimate() {
   const type = $("serviceType").value;
   const onsite = type === "onsite";
+  const hoursInput = $("hoursInput");
+
+  // 線下服務單日上限 10 小時，線上陪聊依原規格最多 24 小時。
+  hoursInput.max = onsite ? "10" : "24";
   $("fareField").hidden = !onsite;
   $("locationInput").closest(".field").hidden = !onsite;
   $("locationInput").placeholder = onsite ? "例如：台中西區、台中車站附近；暫時不需填完整地址" : "線上";
 
   const estimate = getEstimate();
   $("fareEstimate").textContent = onsite ? formatMoney(estimate.fare) : "不適用";
-  $("serviceEstimate").textContent = estimate.serviceFee === null ? "待填寫時數" : formatMoney(estimate.serviceFee);
+  $("serviceEstimate").textContent = estimate.serviceFee === null ? "請填寫 0.5 小時以上，以半小時為單位" : formatMoney(estimate.serviceFee);
   $("totalEstimate").textContent = estimate.serviceFee === null ? "待填寫" : formatMoney(estimate.serviceFee);
   $("depositEstimate").textContent = "最終報價確認後計算";
   $("totalLarge").textContent = estimate.total === null ? "$ —" : formatMoney(estimate.total);
@@ -106,7 +114,7 @@ function buildBookingMessage() {
   const timeValue = $("startTimeInput").value;
   const hours = Number.isFinite(estimate.hours) && estimate.hours > 0 ? estimate.hours : null;
 
-  // 日期與時間分欄讀取，組成預約訊息時仍以同一個預約時段呈現。
+  // 以本地年月日建立日期物件，避免 UTC 時區造成星期顯示偏移。
   let dateText = "尚未指定";
   if (dateValue) {
     const [year, month, day] = dateValue.split("-").map(Number);
@@ -115,15 +123,17 @@ function buildBookingMessage() {
     dateText = month + "/" + day + "（" + weekdays[localDate.getDay()] + "）";
   }
 
-  // 已填開始時間與時數時，自動推算預計結束時間。
+  // 跨越午夜時明確標示隔日，避免結束時間看起來早於開始時間。
   let timeText = timeValue || "尚未指定";
   if (timeValue && hours !== null) {
     const [startHour, startMinute] = timeValue.split(":").map(Number);
     const endMinutes = startHour * 60 + startMinute + Math.round(hours * 60);
-    const endHour = Math.floor(endMinutes / 60) % 24;
+    const endDayOffset = Math.floor(endMinutes / (24 * 60));
+    const endHour = Math.floor((endMinutes % (24 * 60)) / 60);
     const endMinute = endMinutes % 60;
     const formatTime = (hour, minute) => String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
-    timeText = formatTime(startHour, startMinute) + "～" + formatTime(endHour, endMinute);
+    const endLabel = (endDayOffset > 0 ? "隔日 " : "") + formatTime(endHour, endMinute);
+    timeText = formatTime(startHour, startMinute) + "～" + endLabel;
   }
 
   const durationText = hours === null ? "" : "（" + hours + " 小時）";
@@ -135,14 +145,16 @@ function buildBookingMessage() {
 
   // 僅在線下預約訊息中列出地點與交通費。
   if (isOnsite) lines.push("委託地點：" + ($("locationInput").value.trim() || "尚未填寫"));
+  const extraDetails = $("extraInput").value.trim();
+  if (extraDetails) lines.push("其他需求：" + extraDetails);
   lines.push("", "費用試算：");
 
   if (estimate.serviceFee === null) {
-    lines.push(serviceLabel + "：待填寫服務時數", "預估總額：待確認");
+    lines.push(serviceLabel + "：待填寫有效服務時數", "預估總額：待確認");
   } else {
     lines.push(serviceLabel + "：" + formatMoney(estimate.serviceFee));
     if (isOnsite) {
-      lines.push("車資：" + formatMoney(estimate.fare), "預估總額：" + formatMoney(estimate.total));
+      lines.push("交通費：" + formatMoney(estimate.fare), "預估總額：" + formatMoney(estimate.total));
     } else {
       lines.push("預估總額：" + formatMoney(estimate.serviceFee));
     }
