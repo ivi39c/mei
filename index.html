@@ -12,17 +12,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --color-background: #FFFCF5;
-      --color-surface: #F1F5E9;
-      --color-primary: #A7C77D;
-      --color-primary-dark: #426344;
-      --color-text: #29382E;
-      --color-text-muted: #68776B;
-      --color-border: #DFE7D8;
-      --color-line: #426344;
-      --color-accent: #E98762;
-      --color-warm-surface: #FFF0DE;
-      --color-butter: #F8E6A6;
+      /* 首頁品牌色提高明度與彩度，保留清爽的自然基調 */
+      --color-background: #FFFEF8;
+      --color-surface: #F2F8E9;
+      --color-primary: #A8D66D;
+      --color-primary-dark: #315C3B;
+      --color-text: #263A2D;
+      --color-text-muted: #637568;
+      --color-border: #DCE9D1;
+      --color-line: #315C3B;
+      --color-accent: #F28A55;
+      --color-warm-surface: #FFF0D5;
+      --color-butter: #FFE27A;
       --content-width: 1080px;
     }
     * { box-sizing: border-box; min-width: 0; }
@@ -80,12 +81,20 @@
     .service-item { padding-top: 18px; border-top: 1px solid var(--color-border); }
     .service-item h3 { margin: 0 0 8px; font-size: 18px; }
     .service-item p { margin: 0; color: var(--color-text-muted); font-size: 15px; }
-    .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .price-item { min-width: 0; padding: 18px 8px; border-top: 2px solid var(--color-primary); border-bottom: 1px solid var(--color-border); background: linear-gradient(180deg, rgba(241,245,233,.7), rgba(255,252,245,0)); }
-    .price-item h3 { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; }
-    .price { margin: 8px 0 2px; color: var(--color-primary-dark); font-size: clamp(20px, 2.6vw, 30px); font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
-    .price small { font-size: 14px; font-weight: 400; }
-    .price-item p { margin: 0; color: var(--color-text-muted); font-size: 14px; }
+    /* 首頁價格卡：三種服務各用明亮的柔和彩色，讓金額成為視覺焦點 */
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .price-item {
+      min-width: 0; min-height: 190px; padding: 24px 16px 20px;
+      border: 1px solid transparent; border-radius: 18px;
+      text-align: center; box-shadow: 0 8px 22px rgba(54, 76, 48, .06);
+    }
+    .price-item:nth-child(1) { background: #EFF8D9; border-color: #DCECB8; }
+    .price-item:nth-child(2) { background: #FFF0DF; border-color: #FFE0C5; }
+    .price-item:nth-child(3) { background: #FFE9EB; border-color: #F9D4D9; }
+    .price-item h3 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
+    .price { margin: 10px 0 0; color: #244D35; font-size: clamp(34px, 4vw, 46px); font-weight: 800; letter-spacing: -.045em; line-height: 1.2; white-space: nowrap; }
+    .price small { display: block; margin-top: 5px; color: #526B58; font-size: 14px; font-weight: 600; letter-spacing: 0; }
+    .price-item p { margin: 8px 0 0; color: #637568; font-size: 13px; }
     .pricing-foot { margin-top: 24px; color: var(--color-text-muted); font-size: 14px; }
     .text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 16px; border: 1px solid var(--color-accent); border-radius: 3px; background: var(--color-warm-surface); color: var(--color-text); font-weight: 600; text-underline-offset: 5px; cursor: pointer; }
     .text-link:hover { background: var(--color-butter); }
@@ -163,11 +172,11 @@
       .hero-copy { font-size: 16px; }
       section { padding: 58px 0; }
       .service-grid { grid-template-columns: 1fr; gap: 22px; }
-      .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-      .price-item { padding: 14px 3px; }
-      .price-item h3 { font-size: clamp(11px, 3.1vw, 14px); letter-spacing: -.04em; }
-      .price { font-size: clamp(18px, 5vw, 24px); }
-      .price small { font-size: 10px; }
+      .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .price-item { min-height: 150px; padding: 18px 4px 14px; border-radius: 14px; }
+      .price-item h3 { font-size: clamp(11px, 3.2vw, 14px); letter-spacing: -.04em; }
+      .price { margin-top: 12px; font-size: clamp(21px, 6vw, 29px); }
+      .price small { margin-top: 4px; font-size: 11px; }
       .info-list { grid-template-columns: 1fr; gap: 24px; }
       .booking-layout { grid-template-columns: 1fr; gap: 28px; }
       .estimate { position: static; }
@@ -230,12 +239,24 @@
     <section id="pricing">
       <div class="container">
         <div class="section-heading"><div class="eyebrow">PRICING</div><h2>清楚的價格，彈性的安排</h2><p>線下服務依行程內容、複雜度與所需配合程度確認級距。預約表單會先以基本費率估算，最後報價由小梅確認。</p></div>
-        <div class="pricing-grid">
-          <div class="price-item"><h3>基本陪伴</h3><div class="price">$300<small>／小時</small></div><p>吃飯、喝咖啡、散步、一般聊天等單一日常活動。</p></div>
-          <div class="price-item"><h3>一般協助</h3><div class="price">$400～500<small>／小時</small></div><p>就醫陪同、多項任務、跨地點移動或需要行程協調。</p></div>
-          <div class="price-item"><h3>高複雜度</h3><div class="price">$600<small>／小時</small></div><p>需事前規劃、密集行程，或需要高度配合與準備。</p></div>
+        <div class="pricing-grid" aria-label="服務價格摘要">
+          <div class="price-item">
+            <h3>線下陪伴</h3>
+            <div class="price">$300 起<small>／小時</small></div>
+            <p>依服務內容確認計價級距</p>
+          </div>
+          <div class="price-item">
+            <h3>語音陪聊</h3>
+            <div class="price">$200<small>／小時</small></div>
+            <p>最低 30 分鐘起計</p>
+          </div>
+          <div class="price-item">
+            <h3>文字陪聊</h3>
+            <div class="price">$150<small>／小時</small></div>
+            <p>最低 30 分鐘起計</p>
+          </div>
         </div>
-        <p class="pricing-foot">以上為線下服務費率。實際級距由小梅依委託內容、行程安排與準備需求確認；交通費及必要支出另計。</p>
+        <p class="pricing-foot">線下陪伴依服務複雜度分級，半日與全天方案及完整計價方式請查看細節。交通費另行確認。</p>
         <button class="text-link" type="button" id="openPlans">查看計價細節 ↗</button>
       </div>
     </section>
