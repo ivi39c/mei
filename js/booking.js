@@ -6,19 +6,19 @@ function formatMoney(value) {
   return "$" + Math.round(value).toLocaleString("zh-TW");
 }
 
-// 建立 00:00 至 23:30 的時間選項，分鐘僅提供 00 與 30。
-function initTimeOptions() {
-  const select = $("startTimeInput");
-  if (!select) return;
+// 設定日期時間選擇器的最早可選時段，避免選到已經過去的時間。
+function initAppointmentPicker() {
+  const picker = $("appointmentInput");
+  if (!picker) return;
 
-  for (let hour = 0; hour < 24; hour += 1) {
-    for (const minute of ["00", "30"]) {
-      const option = document.createElement("option");
-      option.value = String(hour).padStart(2, "0") + ":" + minute;
-      option.textContent = option.value;
-      select.appendChild(option);
-    }
-  }
+  const now = new Date();
+  const localOffset = now.getTimezoneOffset() * 60000;
+  const localNow = new Date(now.getTime() - localOffset);
+  // 將最早時間對齊下一個半小時，避免提供已經開始的時段。
+  localNow.setSeconds(0, 0);
+  localNow.setMinutes(localNow.getMinutes() < 30 ? 30 : 0);
+  if (localNow.getMinutes() === 0) localNow.setHours(localNow.getHours() + 1);
+  picker.min = localNow.toISOString().slice(0, 16);
 }
 
 // 依服務類型與時數計算服務費及交通費。
@@ -57,17 +57,19 @@ function buildBookingMessage() {
   const estimate = getEstimate();
   const isOnsite = estimate.serviceType === "onsite";
   const serviceLabel = isOnsite ? "線下陪伴" : estimate.serviceType === "voice" ? "語音陪聊" : "文字陪聊";
-  const dateValue = $("dateInput").value;
-  const timeValue = $("startTimeInput").value;
+  const appointmentValue = $("appointmentInput").value;
   const hours = Number.isFinite(estimate.hours) && estimate.hours > 0 ? estimate.hours : null;
 
-  // 使用本地日期解析，避免時區轉換造成日期偏移。
+  // 直接從 datetime-local 取得本地日期與時間，不進行 UTC 時區轉換。
   let dateText = "尚未指定";
-  if (dateValue) {
-    const [year, month, day] = dateValue.split("-").map(Number);
+  let timeValue = "";
+  if (appointmentValue) {
+    const [datePart, timePart] = appointmentValue.split("T");
+    const [year, month, day] = datePart.split("-").map(Number);
     const localDate = new Date(year, month - 1, day);
     const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
     dateText = month + "/" + day + "（" + weekdays[localDate.getDay()] + "）";
+    timeValue = timePart || "";
   }
 
   // 已填開始時間與時數時，自動推算預計結束時間。
@@ -122,7 +124,7 @@ export function initBooking() {
   const lineButton = $("lineBooking");
   if (!form || !copyButton || !lineButton) return;
 
-  initTimeOptions();
+  initAppointmentPicker();
   form.addEventListener("input", updateEstimate);
   form.addEventListener("change", updateEstimate);
   copyButton.addEventListener("click", copyBookingMessage);
