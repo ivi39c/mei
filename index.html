@@ -369,8 +369,10 @@
       $("fareEstimate").textContent = formatMoney(estimate.fare);
       $("serviceEstimate").textContent = estimate.serviceFee === null ? "待填寫時數" : formatMoney(estimate.serviceFee);
       $("totalEstimate").textContent = estimate.total === null ? "待填寫" : formatMoney(estimate.total);
-      $("depositEstimate").textContent = estimate.total === null ? "待確認" : formatMoney(estimate.total * 0.5);
-      $("balanceEstimate").textContent = estimate.total === null ? "待確認" : formatMoney(estimate.total - estimate.total * 0.5);
+      const deposit = estimate.total === null ? null : Math.round(estimate.total * 0.5);
+      const balance = estimate.total === null ? null : estimate.total - deposit;
+      $("depositEstimate").textContent = deposit === null ? "待確認" : formatMoney(deposit);
+      $("balanceEstimate").textContent = balance === null ? "待確認" : formatMoney(balance);
       $("totalLarge").textContent = estimate.total === null ? "$ —" : formatMoney(estimate.total);
 
       if (onsite) {
@@ -388,7 +390,7 @@
       const dateText = dateValue ? new Date(dateValue).toLocaleString("zh-TW", { dateStyle: "medium", timeStyle: "short" }) : "尚未指定";
       const amountText = estimate.total === null
         ? "待依服務時數確認"
-        : "服務費 " + formatMoney(estimate.serviceFee) + "，交通費預估 " + formatMoney(estimate.fare) + "，預估總額 " + formatMoney(estimate.total) + "，訂金預估 " + formatMoney(estimate.total * 0.5) + "，尾款預估 " + formatMoney(estimate.total - estimate.total * 0.5);
+        : "服務費 " + formatMoney(estimate.serviceFee) + "，交通費預估 " + formatMoney(estimate.fare) + "，預估總額 " + formatMoney(estimate.total) + "，訂金預估 " + formatMoney(Math.round(estimate.total * 0.5)) + "，尾款預估 " + formatMoney(estimate.total - Math.round(estimate.total * 0.5));
 
       return [
         "出租小梅｜預約詢問",
