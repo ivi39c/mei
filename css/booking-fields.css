@@ -13,7 +13,6 @@
 .booking-date-time-grid > .appointment-control {
   width: 100%;
   min-width: 0;
-  overflow: hidden;
 }
 
 .booking-date-time-grid .appointment-control > label {
@@ -46,9 +45,8 @@
   /* 保留瀏覽器原生日期彈窗與鍵盤操作，只約束輸入框本身的尺寸。 */
   appearance: auto;
   -webkit-appearance: auto;
-  overflow: hidden;
   min-inline-size: 0;
-  padding-inline: 6px;
+  padding-inline: 5px;
   color-scheme: light;
   text-align: left;
 }
