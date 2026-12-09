@@ -31,9 +31,9 @@
         <p class="hero-copy">提供生活陪伴、日常協助與線上聊天。想吃飯、散步、逛逛，或需要有人陪同處理生活大小事，都可以先聊聊你的需求。</p>
         <div class="hero-actions">
           <a class="button button-primary" href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a>
-          <a class="button button-secondary" href="#services">看看服務內容</a>
         </div>
         <p class="hero-note">服務以台中為主，提供線下與線上陪伴。實際時段及服務內容以雙方確認為準。</p>
+        <a class="hero-scroll-link" href="#services">探索服務內容<span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
@@ -119,7 +119,11 @@
           <form class="booking-form" id="bookingForm">
             <div class="field"><label for="serviceType">服務類型</label><select id="serviceType"><option value="onsite">線下陪伴</option><option value="voice">語音陪聊</option><option value="text">文字陪聊</option></select></div>
             <div class="field"><label for="taskInput">想委託的內容</label><textarea id="taskInput" placeholder="例如：陪同看診、吃飯聊天、逛街購物，或其他安排"></textarea></div>
-            <div class="field"><label for="appointmentInput">預約日期與時間</label><input id="appointmentInput" class="appointment-input" type="datetime-local" step="1800" aria-label="預約日期與開始時間"><div class="field-hint" id="timeInputHint">使用同一個選擇器設定日期與開始時間，時間以每 30 分鐘為單位。</div></div>
+            <div class="field"><label for="dateInput">預約日期與時間</label><div class="appointment-picker">
+              <div class="appointment-picker-part"><span class="appointment-picker-label">日期</span><input id="dateInput" type="date" aria-label="預約日期"></div>
+              <div class="appointment-picker-divider" aria-hidden="true"></div>
+              <div class="appointment-picker-part"><span class="appointment-picker-label">開始時間</span><select id="startTimeInput" aria-label="預約開始時間"><option value="">請選擇時間</option></select></div>
+            </div><div class="field-hint" id="timeInputHint">日期與時間在同一個欄位中設定；時間僅提供整點與半點。</div></div>
             <div class="field"><label for="locationInput">地點</label><input id="locationInput" type="text" placeholder="例如：台中西區、綠美圖附近"><div class="field-hint">初步詢問提供區域或公共場所名稱即可。</div></div>
             <div class="field"><label for="hoursInput">預約時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"></div>
             <div class="field" id="fareField"><label for="fareInput">交通費</label><div class="fare-input-wrap"><span>NT$</span><input id="fareInput" type="number" min="0" step="10" value="100" inputmode="numeric"><span>元</span></div><div class="field-hint">預設 $100，可依實際交通需求調整。</div></div>
