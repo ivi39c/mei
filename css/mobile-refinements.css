@@ -601,3 +601,14 @@ dialog#plansDialog {
   #plansDialog .extension-section > p { line-height: 1.5; }
   #plansDialog .dialog-note { margin-top: 8px; padding-top: 7px; }
 }
+
+
+/* 僅增加線下每小時計價與半日／全天方案之間的區塊留白，不壓縮線下陪伴內部項目。 */
+#plansDialog .plan-section[aria-labelledby="packagePlansTitle"] {
+  margin-top: 23px;
+}
+@media (max-width: 760px) {
+  #plansDialog .plan-section[aria-labelledby="packagePlansTitle"] {
+    margin-top: 20px;
+  }
+}
