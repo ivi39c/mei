@@ -649,3 +649,51 @@ dialog#plansDialog:not([open]) {
 dialog#plansDialog[open] {
   display: flex;
 }
+
+
+/* 預約欄位最終配置：桌機並排，手機直向堆疊，避免原生日期欄位內容互相擠壓。 */
+.appointment-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(150px, 0.85fr);
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+
+.appointment-fields > .appointment-control {
+  width: 100%;
+  min-width: 0;
+}
+
+.appointment-control input,
+.appointment-control select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.appointment-control input[type="date"] {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+}
+
+@media (max-width: 760px) {
+  .appointment-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .appointment-control input,
+  .appointment-control select,
+  .appointment-control input[type="date"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    padding: 9px 12px;
+    font-size: 16px;
+  }
+}
