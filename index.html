@@ -12,20 +12,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --color-background: #FFFEFB;
-      --color-surface: #F5F7F0;
-      --color-primary: #A9C08F;
-      --color-primary-dark: #58734D;
-      --color-text: #30372F;
-      --color-text-muted: #737B6D;
-      --color-border: #E5E9DE;
-      --color-line: #58734D;
-      --color-accent: #D98F70;
-      --color-warm-surface: #FBF1E9;
+      --color-background: #FFFCF5;
+      --color-surface: #F1F5E9;
+      --color-primary: #A7C77D;
+      --color-primary-dark: #426344;
+      --color-text: #29382E;
+      --color-text-muted: #68776B;
+      --color-border: #DFE7D8;
+      --color-line: #426344;
+      --color-accent: #E98762;
+      --color-warm-surface: #FFF0DE;
+      --color-butter: #F8E6A6;
       --content-width: 1080px;
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; max-width: 100%; overflow-x: clip; }
+    body { max-width: 100%; overflow-x: clip; }
+    img, iframe, video, canvas, svg { max-width: 100%; }
+    p, h1, h2, h3, a, button, label { overflow-wrap: anywhere; }
     body {
       margin: 0;
       background: var(--color-background);
@@ -61,13 +65,13 @@
     .eyebrow { color: var(--color-primary-dark); }
     .hero .eyebrow::before { content: ""; display: inline-block; width: 22px; height: 3px; margin: 0 9px 4px 0; background: var(--color-accent); }
     .button-secondary:hover { border-color: var(--color-primary-dark); }
-    .hero { padding: 104px 0 96px; }
+    .hero { padding: 76px 0 66px; background: radial-gradient(ellipse at 88% 18%, rgba(248,230,166,.42), transparent 34%), var(--color-background); }
     .eyebrow { color: var(--color-primary-dark); font-size: 13px; font-weight: 600; letter-spacing: .12em; }
     h1 { max-width: 720px; margin: 18px 0 20px; font-size: clamp(34px, 5vw, 58px); line-height: 1.28; letter-spacing: -.035em; }
     .hero-copy { max-width: 590px; color: var(--color-text-muted); font-size: 17px; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
     .hero-note { margin-top: 24px; color: var(--color-text-muted); font-size: 13px; }
-    section { padding: 76px 0; }
+    section { padding: 58px 0; }
     .section-soft { background: var(--color-surface); }
     .section-heading { max-width: 650px; margin-bottom: 34px; }
     .section-heading h2 { margin: 8px 0 10px; font-size: clamp(25px, 3vw, 34px); line-height: 1.4; letter-spacing: -.02em; }
@@ -76,20 +80,27 @@
     .service-item { padding-top: 18px; border-top: 1px solid var(--color-border); }
     .service-item h3 { margin: 0 0 8px; font-size: 18px; }
     .service-item p { margin: 0; color: var(--color-text-muted); font-size: 15px; }
-    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .price-item { padding: 24px 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
-    .price-item h3 { margin: 0; font-size: 16px; font-weight: 500; }
-    .price { margin: 10px 0 4px; color: var(--color-primary-dark); font-size: 32px; font-weight: 600; letter-spacing: -.03em; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .price-item { min-width: 0; padding: 18px 8px; border-top: 2px solid var(--color-primary); border-bottom: 1px solid var(--color-border); background: linear-gradient(180deg, rgba(241,245,233,.7), rgba(255,252,245,0)); }
+    .price-item h3 { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; }
+    .price { margin: 8px 0 2px; color: var(--color-primary-dark); font-size: clamp(20px, 2.6vw, 30px); font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
     .price small { font-size: 14px; font-weight: 400; }
     .price-item p { margin: 0; color: var(--color-text-muted); font-size: 14px; }
     .pricing-foot { margin-top: 24px; color: var(--color-text-muted); font-size: 14px; }
-    .text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--color-primary-dark); font-weight: 600; text-underline-offset: 5px; }
+    .text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 16px; border: 1px solid var(--color-accent); border-radius: 3px; background: var(--color-warm-surface); color: var(--color-text); font-weight: 600; text-underline-offset: 5px; cursor: pointer; }
+    .text-link:hover { background: var(--color-butter); }
     .info-list { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 64px; }
     .info-item { border-top: 1px solid var(--color-border); padding-top: 16px; }
     .info-item h3 { margin: 0 0 8px; font-size: 17px; }
     .info-item p, .info-item li { color: var(--color-text-muted); font-size: 14px; }
     .info-item p { margin: 0; }
     .info-item ul { margin: 8px 0 0; padding-left: 20px; }
+    .payment-options { display: flex; gap: 8px; margin-top: 16px; }
+    .payment-option { min-height: 42px; padding: 8px 16px; border: 1px solid var(--color-border); background: #fff; color: var(--color-text-muted); cursor: pointer; }
+    .payment-option.active { border-color: var(--color-primary-dark); background: var(--color-primary-dark); color: #fff; }
+    .payment-detail { margin-top: 12px; padding: 14px; background: var(--color-warm-surface); border-left: 3px solid var(--color-accent); }
+    .payment-detail p { margin: 5px 0 8px; color: var(--color-text-muted); font-size: 13px; }
+    .payment-detail a { color: var(--color-primary-dark); font-size: 13px; font-weight: 600; }
     .calendar-shell { padding: 18px; border: 1px solid var(--color-border); background: #fff; }
     .calendar-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; }
     .calendar-head h3 { margin: 0; font-size: 17px; }
@@ -151,15 +162,23 @@
       .hero { padding: 76px 0 68px; }
       .hero-copy { font-size: 16px; }
       section { padding: 58px 0; }
-      .service-grid, .pricing-grid { grid-template-columns: 1fr; gap: 22px; }
+      .service-grid { grid-template-columns: 1fr; gap: 22px; }
+      .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .price-item { padding: 14px 3px; }
+      .price-item h3 { font-size: clamp(11px, 3.1vw, 14px); letter-spacing: -.04em; }
+      .price { font-size: clamp(18px, 5vw, 24px); }
+      .price small { font-size: 10px; }
       .info-list { grid-template-columns: 1fr; gap: 24px; }
       .booking-layout { grid-template-columns: 1fr; gap: 28px; }
       .estimate { position: static; }
-      .calendar-shell { padding: 12px; margin: 0 -2px; }
+      .calendar-shell { width: 100%; min-width: 0; padding: 12px; margin: 0; overflow: hidden; }
+      .calendar-frame { display: block; width: 100%; max-width: 100%; }
       .calendar-frame { height: 460px; }
       .calendar-head { align-items: flex-start; flex-direction: column; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
       .site-footer { padding-bottom: 110px; }
+      .payment-info { min-width: 0; }
+      .payment-options { flex-wrap: wrap; }
       .mobile-cta {
         position: fixed; z-index: 30; right: 0; bottom: 0; left: 0;
         display: block; padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
@@ -217,7 +236,7 @@
           <div class="price-item"><h3>文字陪聊</h3><div class="price">$150<small>／小時</small></div></div>
         </div>
         <p class="pricing-foot">線下服務依行程內容與複雜度確認最終級距；交通費及必要支出另計。</p>
-        <button class="text-link" type="button" id="openPlans">查看計價細節與半日／全天方案 ↗</button>
+        <button class="text-link" type="button" id="openPlans">查看計價細節 ↗</button>
       </div>
     </section>
 
@@ -225,7 +244,19 @@
       <div class="container">
         <div class="section-heading"><div class="eyebrow">PAYMENT</div><h2>付款與預約須知</h2><p>確認內容與報價後，再進行訂金付款，讓雙方對時間與費用都有清楚共識。</p></div>
         <div class="info-list">
-          <div class="info-item"><h3>付款方式</h3><p>銀行轉帳或現金。確認服務內容、時段與報價後，需支付總費用 50% 作為訂金；收到訂金後才正式保留時段。尾款於服務結束後支付。</p></div>
+          <div class="info-item payment-info">
+            <h3>付款方式</h3>
+            <p>可選擇銀行轉帳或現金。確認服務內容、時段與報價後，需支付總費用 50% 作為訂金；收到訂金後才正式保留時段。尾款於服務結束後支付。</p>
+            <div class="payment-options" role="group" aria-label="選擇付款方式">
+              <button type="button" class="payment-option active" data-payment="transfer" aria-pressed="true">銀行轉帳</button>
+              <button type="button" class="payment-option" data-payment="cash" aria-pressed="false">現金</button>
+            </div>
+            <div class="payment-detail" id="paymentDetail" aria-live="polite">
+              <strong>銀行轉帳</strong>
+              <p>確認預約與報價後，小梅會透過官方 LINE 提供轉帳帳號及 QR Code，避免公開個人金融資料。收到訂金後即正式保留時段。</p>
+              <a href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">前往 LINE 確認付款資訊 ↗</a>
+            </div>
+          </div>
           <div class="info-item"><h3>取消規則</h3><p>若於預約開始前 24 小時內取消，訂金不予退還。其他取消或改期情況請盡早聯繫，個別確認安排。</p></div>
           <div class="info-item"><h3>交通與額外支出</h3><p>交通費依實際交通方式與距離另計，門票、餐費及其他必要支出由委託人負擔，並於事前確認。</p></div>
           <div class="info-item"><h3>預約成立</h3><p>送出預約資訊後，小梅會確認服務內容、可預約時段及最終報價。完成訂金付款後，預約才正式成立。</p></div>
@@ -315,7 +346,8 @@
 
   <dialog id="plansDialog" aria-labelledby="plansTitle">
     <div class="dialog-content">
-      <div class="dialog-head"><h2 id="plansTitle">半日與全天方案</h2><button class="dialog-close" type="button" id="closePlans" aria-label="關閉">×</button></div>
+      <div class="dialog-head"><h2 id="plansTitle">服務計價細節</h2><button class="dialog-close" type="button" id="closePlans" aria-label="關閉">×</button></div>
+      <div class="plan"><h3>線下陪伴 · 依服務複雜度</h3><p>基本陪伴：<strong>$300／小時</strong></p><p>一般協助：$400～500／小時；高複雜度：$600／小時。</p><p>語音陪聊：$200／小時；文字陪聊：$150／小時。</p></div>
       <div class="plan"><h3>半日方案 · 6 小時</h3><p>基本級距：<strong>$1,800 起</strong></p><p>一般協助：$2,400～3,000；高複雜度：$3,600。</p></div>
       <div class="plan"><h3>全天方案 · 8 小時</h3><p>基本級距：<strong>$2,400 起</strong></p><p>一般協助：$3,200～4,000；高複雜度：$4,800。</p></div>
       <div class="plan"><h3>延長與安排</h3><p>延長服務需事前確認，按原服務級距計價。單日原則上不超過 10 小時，超過需個別評估，必要時可能婉拒。</p></div>
@@ -342,11 +374,26 @@
       }
     }
 
-    // 開啟與關閉半日／全天方案說明視窗。
+    // 開啟與關閉完整服務計價細節視窗。
     $("openPlans").addEventListener("click", () => plansDialog.showModal());
     $("closePlans").addEventListener("click", () => plansDialog.close());
     plansDialog.addEventListener("click", (event) => {
       if (event.target === plansDialog) plansDialog.close();
+    });
+
+    // 依委託人選擇切換付款說明；銀行帳號與 QR Code 於確認預約後私下提供。
+    document.querySelectorAll(".payment-option").forEach((button) => {
+      button.addEventListener("click", () => {
+        const isTransfer = button.dataset.payment === "transfer";
+        document.querySelectorAll(".payment-option").forEach((option) => {
+          const selected = option === button;
+          option.classList.toggle("active", selected);
+          option.setAttribute("aria-pressed", String(selected));
+        });
+        $("paymentDetail").innerHTML = isTransfer
+          ? "<strong>銀行轉帳</strong><p>確認預約與報價後，小梅會透過官方 LINE 提供轉帳帳號及 QR Code，避免公開個人金融資料。收到訂金後即正式保留時段。</p><a href=\"https://lin.ee/ZFw2hE7\" target=\"_blank\" rel=\"noopener noreferrer\">前往 LINE 確認付款資訊 ↗</a>"
+          : "<strong>現金付款</strong><p>可事前確認以現金支付訂金及尾款的安排。訂金完成收取後才正式保留時段，尾款於服務結束後支付。</p><p>請在預約確認時先與小梅約定付款方式及時間。</p>";
+      });
     });
 
     // 切換 Google Calendar 月檢視與週檢視。
