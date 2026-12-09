@@ -1,864 +1,428 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>出租小梅</title>
+  <meta charset="UTF-8">
+  <!-- 保留使用者縮放能力，改善無障礙體驗 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="出租小梅，提供台中線下生活陪伴、就醫陪同、日常協助與線上聊天服務。">
+  <title>出租小梅｜生活陪伴與日常協助</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f6f5f2;
-      --card: #ffffff;
-      --primary: #4f6d5a;
-      --primary-dark: #3a5243;
-      --line-green: #06c755;
-      --line-green-dark: #05a847;
-      --text: #262626;
-      --subtext: #666666;
-      --border: #e4e0d8;
-      --highlight: #eff3f0;
-      --accent-bg: #faf7f2;
-      --accent-border: #e6dccb;
+      --color-background: #FFFFFF;
+      --color-surface: #F7F8F5;
+      --color-primary: #A3B49A;
+      --color-primary-dark: #53634F;
+      --color-text: #333633;
+      --color-text-muted: #777D76;
+      --color-border: #E7EAE4;
+      --color-line: #53634F;
+      --content-width: 1080px;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      padding: 12px 12px 96px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 540px;
-      margin: 0 auto;
-    }
-
-    /* 1. 頂部品牌與上下分層式官方 LINE 導流卡 */
-    .header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 16px;
-      margin-bottom: 10px;
-      text-align: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
-    }
-
-    .header h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      letter-spacing: 0.5px;
-      margin-bottom: 4px;
-    }
-
-    .header .subtitle {
-      font-size: 0.83rem;
-      color: var(--subtext);
-      margin-bottom: 12px;
-    }
-
-    .line-box {
-      background: #f2faf5;
-      border: 1px solid #cce8d6;
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .line-box p {
-      font-size: 0.82rem;
-      color: #255237;
-      line-height: 1.5;
-      margin-bottom: 10px;
-    }
-
-    .btn-line-block {
-      display: block;
-      width: 100%;
-      background: var(--line-green);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.92rem;
-      padding: 10px 14px;
-      border-radius: 10px;
-      letter-spacing: 0.5px;
-    }
-
-    .btn-line-block:active {
-      background: var(--line-green-dark);
-    }
-
-    /* 卡片共用樣式 */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px;
-      margin-bottom: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
-    }
-
-    .section-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-bottom: 8px;
-      letter-spacing: 0.3px;
-    }
-
-    /* 2. 日曆區塊（預設月檢視） */
-    .cal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      gap: 8px;
-    }
-
-    .cal-tabs {
-      display: flex;
-      background: #efede8;
-      border-radius: 8px;
-      padding: 2px;
-    }
-
-    .cal-tab {
-      border: none;
-      background: transparent;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      border-radius: 6px;
-      color: var(--subtext);
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .cal-tab.active {
-      background: #ffffff;
-      color: var(--primary-dark);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    }
-
-    .cal-tip {
-      font-size: 0.8rem;
-      color: var(--subtext);
-      background: var(--highlight);
-      padding: 7px 10px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-    }
-
-    .cal-tip strong {
-      color: var(--primary-dark);
-    }
-
-    .calendar-wrapper {
-      position: relative;
-      width: 100%;
-      height: 390px;
-      overflow: hidden;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .calendar-wrapper iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    /* 3. 收費方式區塊 */
-    .price-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .price-pill {
-      background: var(--highlight);
-      border-radius: 10px;
-      padding: 9px 6px;
-      text-align: center;
-      line-height: 1.35;
-    }
-
-    .price-pill .p-name {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--subtext);
-      font-weight: 600;
-    }
-
-    .price-pill .p-val {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-top: 2px;
-    }
-
-    .compact-note {
-      font-size: 0.8rem;
-      color: var(--subtext);
-      line-height: 1.6;
-    }
-
-    .compact-note strong {
-      color: var(--text);
-    }
-
-    /* 4. 獨立折疊清單（無多餘大標題） */
-    details.faq-item {
-      border-top: 1px solid var(--border);
-      padding: 11px 0;
-    }
-
-    details.faq-item:first-of-type {
-      border-top: none;
-      padding-top: 0;
-    }
-
-    details.faq-item:last-of-type {
-      padding-bottom: 0;
-    }
-
-    details.faq-item summary {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    details.faq-item summary::-webkit-details-marker {
-      display: none;
-    }
-
-    details.faq-item summary::after {
-      content: "+";
-      font-size: 1rem;
-      color: var(--primary);
-      font-weight: 600;
-      margin-left: 8px;
-    }
-
-    details.faq-item[open] summary::after {
-      content: "−";
-    }
-
-    .faq-content {
-      margin-top: 8px;
-      font-size: 0.83rem;
-      color: var(--subtext);
-      background: #faf9f6;
-      padding: 11px 12px;
-      border-radius: 10px;
-      line-height: 1.65;
-    }
-
-    .faq-content p {
-      margin-bottom: 8px;
-    }
-
-    .faq-content p:last-child {
-      margin-bottom: 0;
-    }
-
-    .faq-content ul {
-      padding-left: 18px;
-      margin-bottom: 8px;
-    }
-
-    .faq-content ul:last-child {
-      margin-bottom: 0;
-    }
-
-    .faq-content li {
-      margin-bottom: 4px;
-    }
-
-    .cat-tag {
-      display: inline-block;
-      background: var(--highlight);
-      color: var(--primary-dark);
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin: 6px 0 4px;
-    }
-
-    .cat-tag:first-child {
-      margin-top: 0;
-    }
-
-    .qa-q {
-      font-weight: 700;
-      color: var(--text);
-      margin-top: 8px;
-      margin-bottom: 2px;
-    }
-
-    .qa-q:first-child {
-      margin-top: 0;
-    }
-
-    /* 5. 表單區塊（手機優先：16px 防 iOS 自動縮放） */
-    .form-desc {
-      font-size: 0.82rem;
-      color: var(--subtext);
-      margin-bottom: 12px;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--text);
-    }
-
-    .form-group input,
-    .form-group select {
-      width: 100%;
-      height: 44px;
-      padding: 0 12px;
-      border: 1.5px solid #d8d3ca;
-      border-radius: 10px;
+      margin: 0;
+      background: var(--color-background);
+      color: var(--color-text);
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 16px;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-      appearance: none;
-      -webkit-appearance: none;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
     }
-
-    .select-wrapper {
-      position: relative;
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .container { width: min(var(--content-width), calc(100% - 48px)); margin: 0 auto; }
+    .site-header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(231,234,228,.8);
     }
-
-    .select-wrapper::after {
-      content: "▾";
-      font-size: 0.85rem;
-      color: var(--subtext);
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      pointer-events: none;
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { text-decoration: none; font-size: 18px; font-weight: 700; letter-spacing: .06em; }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a { color: var(--color-text-muted); text-decoration: none; font-size: 14px; }
+    .nav-links a:hover { color: var(--color-primary-dark); }
+    .button {
+      min-height: 48px; display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 22px; border: 1px solid transparent; border-radius: 4px;
+      text-decoration: none; font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
     }
-
-    .form-group input:focus,
-    .form-group select:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: #fcfdfb;
+    .button-primary { background: var(--color-primary-dark); color: #fff; }
+    .button-primary:hover { background: #414F3D; }
+    .button-secondary { background: #fff; border-color: var(--color-border); color: var(--color-text); }
+    .button-secondary:hover { border-color: var(--color-primary-dark); }
+    .hero { padding: 104px 0 96px; }
+    .eyebrow { color: var(--color-primary-dark); font-size: 13px; font-weight: 600; letter-spacing: .12em; }
+    h1 { max-width: 720px; margin: 18px 0 20px; font-size: clamp(34px, 5vw, 58px); line-height: 1.28; letter-spacing: -.035em; }
+    .hero-copy { max-width: 590px; color: var(--color-text-muted); font-size: 17px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .hero-note { margin-top: 24px; color: var(--color-text-muted); font-size: 13px; }
+    section { padding: 76px 0; }
+    .section-soft { background: var(--color-surface); }
+    .section-heading { max-width: 650px; margin-bottom: 34px; }
+    .section-heading h2 { margin: 8px 0 10px; font-size: clamp(25px, 3vw, 34px); line-height: 1.4; letter-spacing: -.02em; }
+    .section-heading p { margin: 0; color: var(--color-text-muted); }
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+    .service-item { padding-top: 18px; border-top: 1px solid var(--color-border); }
+    .service-item h3 { margin: 0 0 8px; font-size: 18px; }
+    .service-item p { margin: 0; color: var(--color-text-muted); font-size: 15px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .price-item { padding: 24px 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+    .price-item h3 { margin: 0; font-size: 16px; font-weight: 500; }
+    .price { margin: 10px 0 4px; color: var(--color-primary-dark); font-size: 32px; font-weight: 600; letter-spacing: -.03em; }
+    .price small { font-size: 14px; font-weight: 400; }
+    .price-item p { margin: 0; color: var(--color-text-muted); font-size: 14px; }
+    .pricing-foot { margin-top: 24px; color: var(--color-text-muted); font-size: 14px; }
+    .text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--color-primary-dark); font-weight: 600; text-underline-offset: 5px; }
+    .info-list { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 64px; }
+    .info-item { border-top: 1px solid var(--color-border); padding-top: 16px; }
+    .info-item h3 { margin: 0 0 8px; font-size: 17px; }
+    .info-item p, .info-item li { color: var(--color-text-muted); font-size: 14px; }
+    .info-item p { margin: 0; }
+    .info-item ul { margin: 8px 0 0; padding-left: 20px; }
+    .calendar-shell { padding: 18px; border: 1px solid var(--color-border); background: #fff; }
+    .calendar-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; }
+    .calendar-head h3 { margin: 0; font-size: 17px; }
+    .calendar-tabs { display: flex; gap: 6px; }
+    .calendar-tabs button { min-height: 38px; padding: 6px 13px; border: 1px solid var(--color-border); background: #fff; color: var(--color-text-muted); cursor: pointer; }
+    .calendar-tabs button.active { border-color: var(--color-primary-dark); color: var(--color-primary-dark); }
+    .calendar-note { margin: 0 0 12px; color: var(--color-text-muted); font-size: 13px; }
+    .calendar-frame { width: 100%; height: 560px; border: 0; }
+    .booking-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); gap: 56px; align-items: start; }
+    .booking-form { display: grid; gap: 18px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid #D9DED6;
+      border-radius: 3px; background: #fff; color: var(--color-text); font-size: 16px;
     }
-
-    .form-group input:disabled {
-      background: #f0efec;
-      color: #888;
+    .field textarea { min-height: 92px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid rgba(83,99,79,.2); border-color: var(--color-primary-dark); }
+    .field-hint { margin-top: 5px; color: var(--color-text-muted); font-size: 12px; }
+    .estimate { position: sticky; top: 100px; padding: 24px; background: var(--color-surface); }
+    .estimate h3 { margin: 0 0 18px; font-size: 18px; }
+    .estimate-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--color-border); font-size: 14px; }
+    .estimate-row span:last-child { font-weight: 600; text-align: right; }
+    .estimate-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; }
+    .estimate-total strong { color: var(--color-primary-dark); font-size: 28px; }
+    .estimate-note { margin: 12px 0 18px; color: var(--color-text-muted); font-size: 12px; }
+    .estimate-actions { display: grid; gap: 9px; }
+    .estimate-actions .button { width: 100%; }
+    .faq-list { max-width: 820px; }
+    details { border-top: 1px solid var(--color-border); padding: 17px 0; }
+    details:last-child { border-bottom: 1px solid var(--color-border); }
+    summary { display: flex; justify-content: space-between; gap: 20px; cursor: pointer; font-weight: 600; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--color-primary-dark); font-size: 20px; line-height: 1.2; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 760px; margin: 12px 0 0; color: var(--color-text-muted); font-size: 14px; }
+    .site-footer { padding: 38px 0 96px; border-top: 1px solid var(--color-border); }
+    .footer-inner { display: flex; justify-content: space-between; gap: 24px; align-items: center; }
+    .footer-inner p { margin: 0; color: var(--color-text-muted); font-size: 13px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a { color: var(--color-text-muted); font-size: 13px; text-decoration: none; }
+    .mobile-cta { display: none; }
+    dialog { width: min(560px, calc(100% - 32px)); max-height: min(82vh, 760px); padding: 0; border: 1px solid var(--color-border); border-radius: 4px; color: var(--color-text); }
+    dialog::backdrop { background: rgba(35,42,34,.42); }
+    .dialog-content { padding: 26px; overflow-y: auto; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: start; gap: 20px; }
+    .dialog-head h2 { margin: 0; font-size: 23px; }
+    .dialog-close { width: 40px; height: 40px; border: 1px solid var(--color-border); background: #fff; cursor: pointer; font-size: 22px; }
+    .plan { padding: 18px 0; border-bottom: 1px solid var(--color-border); }
+    .plan h3 { margin: 0 0 4px; font-size: 17px; }
+    .plan p { margin: 4px 0; color: var(--color-text-muted); font-size: 14px; }
+    .plan strong { color: var(--color-primary-dark); }
+    .dialog-note { margin-top: 18px; color: var(--color-text-muted); font-size: 13px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (min-width: 1200px) { .hero { padding-top: 132px; padding-bottom: 122px; } }
+    @media (max-width: 760px) {
+      .container { width: calc(100% - 40px); }
+      .nav { min-height: 64px; }
+      .nav-links { display: none; }
+      .hero { padding: 76px 0 68px; }
+      .hero-copy { font-size: 16px; }
+      section { padding: 58px 0; }
+      .service-grid, .pricing-grid { grid-template-columns: 1fr; gap: 22px; }
+      .info-list { grid-template-columns: 1fr; gap: 24px; }
+      .booking-layout { grid-template-columns: 1fr; gap: 28px; }
+      .estimate { position: static; }
+      .calendar-shell { padding: 12px; margin: 0 -2px; }
+      .calendar-frame { height: 460px; }
+      .calendar-head { align-items: flex-start; flex-direction: column; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+      .site-footer { padding-bottom: 110px; }
+      .mobile-cta {
+        position: fixed; z-index: 30; right: 0; bottom: 0; left: 0;
+        display: block; padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+        background: rgba(255,255,255,.96); border-top: 1px solid var(--color-border);
+      }
+      .mobile-cta .button { width: 100%; }
     }
-
-    .input-hint {
-      font-size: 0.78rem;
-      color: var(--primary-dark);
-      margin-top: 3px;
-    }
-
-    /* 預覽區 */
-    .preview-label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--subtext);
-      margin: 14px 0 6px;
-    }
-
-    .template-box {
-      background: #f6f6f4;
-      border: 1px dashed #c8c4bc;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.9rem;
-      white-space: pre-line;
-      color: #222;
-      line-height: 1.55;
-    }
-
-    .step-guide {
-      margin-top: 12px;
-      background: var(--accent-bg);
-      border: 1px solid var(--accent-border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      color: #5c4932;
-    }
-
-    /* 手機底部固定浮動條 */
-    .sticky-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      padding: 10px 12px;
-      z-index: 999;
-      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
-    }
-
-    .sticky-inner {
-      max-width: 540px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .total-display {
-      display: flex;
-      flex-direction: column;
-      min-width: 86px;
-    }
-
-    .total-display .label {
-      font-size: 0.72rem;
-      color: var(--subtext);
-    }
-
-    .total-display .amount {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 8px;
-      flex: 1;
-      justify-content: flex-end;
-    }
-
-    .btn-copy-only {
-      height: 44px;
-      padding: 0 12px;
-      background: var(--highlight);
-      color: var(--primary-dark);
-      border: 1px solid #c7d9ce;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-line-go {
-      height: 44px;
-      padding: 0 14px;
-      background: var(--line-green);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      flex: 1;
-      max-width: 195px;
-    }
-
-    .btn-line-go:active {
-      background: var(--line-green-dark);
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- 1. 頂部品牌與官方 LINE 導流卡 -->
-    <div class="header">
-      <h1>出租小梅</h1>
-      <p class="subtitle">閒人出租・純粹傾聽・生活協助（回應 09:00–23:00）</p>
-      <div class="line-box">
-        <p>Threads 陌生訊息易被系統隱藏漏看，預約與詢問請統一加官方 LINE 聯繫。</p>
-        <a href="#" id="topLineBtn" class="btn-line-block" target="_blank" rel="noopener">加入 LINE 聯繫</a>
-      </div>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="出租小梅首頁">出租小梅</a>
+      <nav class="nav-links" aria-label="主要導覽">
+        <a href="#services">服務項目</a><a href="#pricing">收費方式</a><a href="#availability">可預約時段</a><a href="#booking">預約流程</a>
+      </nav>
+      <a class="button button-primary" href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a>
     </div>
+  </header>
 
-    <!-- 2. 近期預約日曆（預設月檢視） -->
-    <div class="card">
-      <div class="cal-header">
-        <div class="section-title" style="margin-bottom:0;">近期可約日程</div>
-        <div class="cal-tabs">
-          <button type="button" class="cal-tab" id="tabWeek" onclick="switchCalMode('WEEK')">週檢視</button>
-          <button type="button" class="cal-tab active" id="tabMonth" onclick="switchCalMode('MONTH')">月檢視</button>
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">MEI · COMPANION SERVICE</div>
+        <h1>有些日常，<br>有人一起就很好。</h1>
+        <p class="hero-copy">提供生活陪伴、日常協助與線上聊天。想吃飯、散步、逛逛，或需要有人陪同處理生活大小事，都可以先聊聊你的需求。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a>
+          <a class="button button-secondary" href="#services">看看服務內容</a>
+        </div>
+        <p class="hero-note">服務以台中為主，提供線下與線上陪伴。實際時段及服務內容以雙方確認為準。</p>
+      </div>
+    </section>
+
+    <section id="services" class="section-soft">
+      <div class="container">
+        <div class="section-heading"><div class="eyebrow">SERVICES</div><h2>可以一起做的日常</h2><p>依照你的需求討論內容，行程有彈性，預約前會先確認服務範圍與安排。</p></div>
+        <div class="service-grid">
+          <article class="service-item"><h3>日常生活陪伴</h3><p>吃飯、喝咖啡、散步、逛街購物、看展覽，或找個人一起出門走走。</p></article>
+          <article class="service-item"><h3>生活事務協助</h3><p>就醫陪同、辦理日常事項、行程協調，或需要有人在旁陪著完成的小事。</p></article>
+          <article class="service-item"><h3>線上陪聊</h3><p>文字或語音聊天，分享近況、聊興趣，讓忙碌的一天多一點交流。</p></article>
         </div>
       </div>
-      <div class="cal-tip">
-        日曆上有標示<strong>「忙碌」</strong>代表已有委託，<strong>空白處皆可預約</strong>。
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <div class="section-heading"><div class="eyebrow">PRICING</div><h2>清楚的價格，彈性的安排</h2><p>線下服務依行程內容、複雜度與所需配合程度確認級距。預約表單會先以基本費率估算，最後報價由小梅確認。</p></div>
+        <div class="pricing-grid">
+          <div class="price-item"><h3>基本陪伴</h3><div class="price">$300<small> / 小時</small></div><p>吃飯、喝咖啡、散步、一般聊天等單純行程。</p></div>
+          <div class="price-item"><h3>一般協助</h3><div class="price">$400–500<small> / 小時</small></div><p>多項任務、跨地點安排、就醫陪同或行程協調。</p></div>
+          <div class="price-item"><h3>高複雜度安排</h3><div class="price">$600<small> / 小時</small></div><p>需要事前規劃、密集行程或高度配合的服務。</p></div>
+        </div>
+        <p class="pricing-foot">線上語音陪聊 $200／小時，文字陪聊 $150／小時。線下交通費及門票、餐費等必要支出另計，事前確認。</p>
+        <button class="text-link" type="button" id="openPlans">查看半日與全天方案計價細節 ↗</button>
       </div>
-      <div class="calendar-wrapper">
-        <iframe
-          id="googleCalFrame"
-          src="https://calendar.google.com/calendar/embed?src=tz85595369193%40gmail.com&ctz=Asia%2FTaipei&mode=MONTH&showTitle=0&showPrint=0&showCalendars=0&showTabs=0"
-          frameborder="0"
-          scrolling="no">
-        </iframe>
+    </section>
+
+    <section id="payment" class="section-soft">
+      <div class="container">
+        <div class="section-heading"><div class="eyebrow">PAYMENT</div><h2>付款與預約須知</h2><p>確認內容與報價後，再進行訂金付款，讓雙方對時間與費用都有清楚共識。</p></div>
+        <div class="info-list">
+          <div class="info-item"><h3>付款方式</h3><p>銀行轉帳或現金。確認服務內容、時段與報價後，需支付總費用 50% 作為訂金；收到訂金後才正式保留時段。尾款於服務結束後支付。</p></div>
+          <div class="info-item"><h3>取消規則</h3><p>若於預約開始前 24 小時內取消，訂金不予退還。其他取消或改期情況請盡早聯繫，個別確認安排。</p></div>
+          <div class="info-item"><h3>交通與額外支出</h3><p>交通費依實際交通方式與距離另計，門票、餐費及其他必要支出由委託人負擔，並於事前確認。</p></div>
+          <div class="info-item"><h3>預約成立</h3><p>送出預約資訊後，小梅會確認服務內容、可預約時段及最終報價。完成訂金付款後，預約才正式成立。</p></div>
+        </div>
       </div>
+    </section>
+
+    <section id="safety">
+      <div class="container">
+        <div class="section-heading"><div class="eyebrow">BOUNDARIES</div><h2>讓陪伴建立在安心與尊重上</h2><p>雙方都能自在、安全地完成約定，是每次服務的基本前提。</p></div>
+        <div class="info-list">
+          <div class="info-item"><h3>服務界線</h3><ul><li>本服務為一般生活陪伴與協助。</li><li>不接受約炮、性交易、色情服務或以交往、性暗示為目的的邀約。</li><li>不接受不當肢體接觸、違法行為或危險要求。</li></ul></div>
+          <div class="info-item"><h3>交通與見面安全</h3><ul><li>線下服務以公開場所為原則。</li><li>不搭乘委託人的私人汽車或機車。</li><li>高風險、行程資訊不明或無法確保安全的委託，將不予承接。</li></ul></div>
+          <div class="info-item"><h3>隱私與照片</h3><p>不私下提供個人生活照片。服務內容及個人資訊會謹慎處理，未取得明確同意前不公開可識別委託人的案例資訊。</p></div>
+          <div class="info-item"><h3>服務區域</h3><p>目前以台中為主，其他地區可先提出需求，依交通、時間及行程內容個別評估。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="availability" class="section-soft">
+      <div class="container">
+        <div class="section-heading"><div class="eyebrow">AVAILABILITY</div><h2>近期可預約時段</h2><p>日曆供初步查看，空白時段仍需由小梅確認後才算預約成功。</p></div>
+        <div class="calendar-shell">
+          <div class="calendar-head"><h3>小梅的預約日曆</h3><div class="calendar-tabs"><button type="button" id="weekTab">週檢視</button><button type="button" id="monthTab" class="active">月檢視</button></div></div>
+          <p class="calendar-note">日曆標示「忙碌」代表已有安排；送出預約需求後，請等待小梅確認。</p>
+          <!-- 沿用原始 Google Calendar ID、時區與嵌入參數 -->
+          <iframe class="calendar-frame" id="googleCalendar" title="出租小梅近期預約日曆" src="https://calendar.google.com/calendar/embed?src=tz85595369193%40gmail.com&ctz=Asia%2FTaipei&mode=MONTH&showTitle=0&showPrint=0&showCalendars=0&showTabs=0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section id="booking">
+      <div class="container">
+        <div class="section-heading"><div class="eyebrow">BOOKING</div><h2>告訴我你的安排</h2><p>先填寫基本資訊，系統會依所選服務提供預估費用。實際報價會再依委託內容確認。</p></div>
+        <div class="booking-layout">
+          <form class="booking-form" id="bookingForm">
+            <div class="field"><label for="serviceType">服務類型</label><select id="serviceType"><option value="onsite">線下陪伴</option><option value="voice">語音陪聊</option><option value="text">文字陪聊</option></select></div>
+            <div class="field"><label for="taskInput">想委託的內容</label><textarea id="taskInput" placeholder="例如：陪同看診、吃飯聊天、逛街購物，或其他安排"></textarea></div>
+            <div class="field"><label for="timeInput">預計日期與開始時間</label><input id="timeInput" type="datetime-local"></div>
+            <div class="field"><label for="locationInput">地點或大概區域</label><input id="locationInput" type="text" placeholder="例如：台中西區、台中車站附近；暫時不需填完整地址"><div class="field-hint">線上陪聊可填寫「線上」。請勿在初步詢問時提供不必要的個人敏感資訊。</div></div>
+            <div class="field"><label for="hoursInput">預計服務時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"></div>
+            <div class="field" id="fareField"><label for="fareInput">預估交通費（元）</label><input id="fareInput" type="number" min="0" step="10" placeholder="不確定可先填 0"><div class="field-hint">交通費另計，最後依實際交通方式確認。</div></div>
+            <div class="field"><label for="extraInput">其他需求（選填）</label><textarea id="extraInput" placeholder="例如：是否有跨地點安排、需要事前準備的事項"></textarea></div>
+          </form>
+          <aside class="estimate" aria-live="polite">
+            <h3>費用預估</h3>
+            <div class="estimate-row"><span>服務費</span><span id="serviceEstimate">待填寫</span></div>
+            <div class="estimate-row"><span>交通費</span><span id="fareEstimate">$0</span></div>
+            <div class="estimate-row"><span>預估總額</span><span id="totalEstimate">待填寫</span></div>
+            <div class="estimate-row"><span>訂金（50%）</span><span id="depositEstimate">待填寫</span></div>
+            <div class="estimate-row"><span>服務結束後尾款</span><span id="balanceEstimate">待填寫</span></div>
+            <div class="estimate-total"><span>預估金額</span><strong id="totalLarge">$ —</strong></div>
+            <p class="estimate-note" id="estimateNote">線下先以 $300／小時估算，實際級距由小梅依內容確認。交通費及其他必要支出另計。</p>
+            <div class="estimate-actions">
+              <button class="button button-primary" type="button" id="copyBooking">複製預約資訊</button>
+              <a class="button button-secondary" id="lineBooking" href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-soft" id="faq">
+      <div class="container">
+        <div class="section-heading"><div class="eyebrow">FAQ</div><h2>常見問題</h2></div>
+        <div class="faq-list">
+          <details><summary>半日與全天方案怎麼計算？</summary><p>半日以 6 小時、基本價 $1,800 起；全天以 8 小時、基本價 $2,400 起。實際依服務複雜度級距計價，延長需事前確認。單日原則上不超過 10 小時，超過需個別評估。</p></details>
+          <details><summary>填完表單就代表預約成功了嗎？</summary><p>還需要小梅確認內容、時段及最終報價，並收到總費用 50% 訂金後，才會正式保留時段。</p></details>
+          <details><summary>交通費會包含在預估費用裡嗎？</summary><p>交通費另計。表單可先填寫預估金額，實際費用會依交通方式與距離事前確認。</p></details>
+          <details><summary>可以搭乘委託人的汽車或機車嗎？</summary><p>基於雙方安全，線下服務不搭乘委託人的私人汽車或機車，交通方式會事前討論。</p></details>
+          <details><summary>可以委託其他縣市或長時間行程嗎？</summary><p>可先提出需求，小梅會依地點、交通、行程強度與安全條件評估。單日原則上不超過 10 小時，長時間或高風險安排可能無法承接。</p></details>
+          <details><summary>取消預約如何處理？</summary><p>預約開始前 24 小時內取消，訂金不予退還。其他取消或改期情況請盡早聯繫並個別確認。</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>出租小梅</strong><p>生活陪伴與日常協助 · 服務以台中為主</p></div>
+      <div class="footer-links"><a href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a><a href="#safety">服務界線</a><a href="#payment">付款須知</a></div>
     </div>
+  </footer>
 
-    <!-- 3. 收費方式 -->
-    <div class="card">
-      <div class="section-title">收費方式</div>
-      <div class="price-strip">
-        <div class="price-pill">
-          <span class="p-name">線下陪伴*</span>
-          <span class="p-val">$300–600/hr</span>
-        </div>
-        <div class="price-pill">
-          <span class="p-name">語音陪聊</span>
-          <span class="p-val">$200/hr</span>
-        </div>
-        <div class="price-pill">
-          <span class="p-name">文字陪聊</span>
-          <span class="p-val">$150/hr</span>
-        </div>
-      </div>
-      <div class="compact-note">
-        <strong>交通費與乘車原則：</strong>線下見面另計車資，依實際距離酌收（大眾運輸、騎車或 Uber 實報實銷）；<strong>為顧及雙方安全，一律不搭乘委託人的私人車輛</strong>。<br />
-        *線下陪伴依行程內容微調報價；過程中若有門票、餐費、飲料等額外花費需由委託人負擔，無則免付。
-      </div>
+  <div class="mobile-cta"><a class="button button-primary" href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a></div>
+
+  <dialog id="plansDialog" aria-labelledby="plansTitle">
+    <div class="dialog-content">
+      <div class="dialog-head"><h2 id="plansTitle">半日與全天方案</h2><button class="dialog-close" type="button" id="closePlans" aria-label="關閉">×</button></div>
+      <div class="plan"><h3>半日方案 · 6 小時</h3><p>基本級距：<strong>$1,800 起</strong></p><p>一般協助：$2,400～3,000；高複雜度：$3,600。</p></div>
+      <div class="plan"><h3>全天方案 · 8 小時</h3><p>基本級距：<strong>$2,400 起</strong></p><p>一般協助：$3,200～4,000；高複雜度：$4,800。</p></div>
+      <div class="plan"><h3>延長與安排</h3><p>延長服務需事前確認，按原服務級距計價。單日原則上不超過 10 小時，超過需個別評估，必要時可能婉拒。</p></div>
+      <p class="dialog-note">以上為服務費估算，交通費及門票、餐費等必要支出另計。級距由小梅依行程內容、複雜度與配合需求確認。表單試算僅供初步參考，最終報價以雙方確認為準。</p>
     </div>
-
-    <!-- 4. 獨立折疊項目 -->
-    <div class="card">
-      <details class="faq-item">
-        <summary>關於小梅與開始這項服務的初衷</summary>
-        <div class="faq-content">
-          <p>受到日本「閒人出租」概念的啟發，我也展開了這項單純的陪伴服務。很多時候，我們並非沒有能力獨立完成一件事，只是剛好缺一個不帶壓力、不用欠人情的對象在身邊。</p>
-          <p><strong>為什麼大家會需要陪伴服務？</strong></p>
-          <ul>
-            <li><strong>不想欠下人情債：</strong>小事不好意思麻煩朋友，透過合理的費用交換，關係單純又輕鬆。</li>
-            <li><strong>安心吐露心事：</strong>有些煩惱或秘密不想讓生活圈的人知道，找一個中立、不會外傳的樹洞最自在。</li>
-            <li><strong>提升行動動力：</strong>無論是整理房間、運動或踏出門散心，有人在旁邊陪著，往往更有動力開始。</li>
-          </ul>
-          <p>你可以只出租「安靜待在旁邊的我」，也可以請我幫忙一點生活小事。</p>
-        </div>
-      </details>
-
-      <details class="faq-item">
-        <summary>可以委託哪些事情？（供參考）</summary>
-        <div class="faq-content">
-          <div class="cat-tag">日常作伴・不再孤單</div>
-          <ul>
-            <li>陪吃想試試看的餐廳、喝咖啡、散步、逛街買菜（可幫忙提東西）</li>
-            <li>陪同看展覽、逛動物園、看電影，或體驗單獨不敢去的密室逃脫、鬼屋</li>
-            <li>當你下廚或做甜點時的專屬試吃員</li>
-            <li>陪你重遊充滿回憶的地方，或單純漫無目的地散心</li>
-          </ul>
-
-          <div class="cat-tag">情緒樹洞・溫暖傾聽</div>
-          <ul>
-            <li>想找人聊聊近況、分享故事，或傾訴藏在心裡的秘密</li>
-            <li>陪你度過低潮或情傷，當一個「只給溫暖、不愛說教」的傾聽者</li>
-            <li>在你需要客觀建議時，提供中立的第三方視角</li>
-          </ul>
-
-          <div class="cat-tag">重要時刻・生活小幫手</div>
-          <ul>
-            <li>在你感到緊張不安時陪同（如看診、手術前後協助領藥繳費、看考場、面試前打氣）</li>
-            <li>陪你去拿回留在前任住處的物品，或陪你走過心裡有陰影的路段</li>
-            <li>陪你一起看書、運動、簡單整理收納，讓待辦事項更有動力完成</li>
-          </ul>
-        </div>
-      </details>
-
-      <details class="faq-item">
-        <summary>委託注意事項與安全原則</summary>
-        <div class="faq-content">
-          <ul>
-            <li><strong>健康正向原則：</strong>本服務純屬健康正向陪伴，<strong>謝絕任何色情、暗示、肢體越界或違法行為</strong>，請互相尊重。</li>
-            <li><strong>乘車安全規範：</strong>線下陪伴皆約公開場合，交通以大眾運輸、騎車或 Uber 為主，<strong>不搭乘委託人的汽車或機車</strong>。</li>
-            <li><strong>不接高風險與單人打工：</strong>有法律或安全風險的委託恕不承接（例如：代領不明包裹、代簽文件、當保證人、借貸），亦不接純發傳單、舉牌等打工。</li>
-            <li><strong>隱私與照片：</strong>為保護個人隱私，不私下傳送個人照片；日常風格可參考公開貼文。</li>
-            <li><strong>案例分享：</strong>服務結束後可能會將過程寫成匿名文字心得分享，若不希望被記錄請提前告知。</li>
-            <li><strong>回應時間：</strong>每日 09:00–23:00（若未即時回覆代表正在委託或忙碌中，當天一定會回；急單若時間允許也可立即出發）。</li>
-          </ul>
-        </div>
-      </details>
-
-      <details class="faq-item">
-        <summary>常見問題 Q&A</summary>
-        <div class="faq-content">
-          <div class="qa-q">Q1：付款方式有哪些？需要付訂金嗎？</div>
-          <p>支援<strong>現場現金、銀行轉帳、街口支付</strong>。為保障雙方時間安排，<strong>確認時段與報價後，須先支付訂金（總金額50%）才算正式預約成立</strong>；尾款可於見面時現金支付或轉帳結清。</p>
-
-          <div class="qa-q">Q2：臨時有事可以取消或改期嗎？</div>
-          <p>若臨時需要取消或改期請盡早通知；因時段已為您保留，若於<strong>預約前 24 小時內臨時取消，訂金恕不退還</strong>，感謝體諒。</p>
-
-          <div class="qa-q">Q3：有服務區域限制嗎？</div>
-          <p>以我所在的地區：台中為主，其他縣市原則上不設限，但距離較遠會反映在實際交通費上（報價前會先與您確認車資）。</p>
-
-          <div class="qa-q">Q4：如何正式成立預約？</div>
-          <p>填寫下方預約單並傳送到官方 LINE 後，我會先確認時段、行程報價與預估車資，待您支付訂金後即正式為您保留時間。</p>
-        </div>
-      </details>
-    </div>
-
-    <!-- 5. 互動式預約表單 -->
-    <div class="card">
-      <div class="section-title">預約單填寫與費用試算</div>
-      <p class="form-desc">填寫資訊自動試算基本金額，點下方綠色按鈕會自動複製並跳轉官方 LINE。</p>
-
-      <div class="form-group">
-        <label for="serviceType">選擇陪伴項目</label>
-        <div class="select-wrapper">
-          <select id="serviceType" onchange="handleServiceChange()">
-            <option value="實體陪伴" data-rate="300" data-onsite="true">實體陪伴（$300–600 / 小時，依行程微調）</option>
-            <option value="語音陪聊" data-rate="200" data-onsite="false">語音陪聊（$200 / 小時）</option>
-            <option value="文字陪聊" data-rate="150" data-onsite="false">文字陪聊（$150 / 小時）</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="taskInput">1. 委託任務</label>
-        <input type="text" id="taskInput" placeholder="例如：陪吃飯、逛街、純聊天、陪同看診" oninput="updatePreview()" />
-      </div>
-
-      <div class="form-group">
-        <label for="timeInput">2. 委託時間</label>
-        <input type="datetime-local" id="timeInput" onchange="updatePreview()" oninput="updatePreview()" />
-        <div class="input-hint">點擊可開啟內建日期與時間選擇器</div>
-      </div>
-
-      <div class="form-group">
-        <label for="locationInput">3. 委託地點</label>
-        <input type="text" id="locationInput" placeholder="例如：詳細地址、捷運站出口或約定地標" oninput="updatePreview()" />
-      </div>
-
-      <div class="form-group">
-        <label for="hoursInput">陪伴時數（小時）</label>
-        <input type="number" inputmode="decimal" id="hoursInput" min="0" step="0.5" placeholder="例如：2" oninput="updatePreview()" />
-        <div class="input-hint" id="rateHint"></div>
-      </div>
-
-      <div class="form-group" style="margin-bottom: 0;">
-        <label for="fareInput">預估車資（元）</label>
-        <input type="number" inputmode="numeric" id="fareInput" min="0" step="10" placeholder="實體見面預估車資（不確定可先填 0）" oninput="updatePreview()" />
-        <div class="input-hint" id="fareHint"></div>
-      </div>
-
-      <div class="preview-label">預約單預覽：</div>
-      <div class="template-box" id="bookingTemplate"></div>
-
-      <div class="step-guide">
-        <strong>預約成立流程：</strong><br />
-        1. 填寫上方資料確認試算 → 2. 點下方<strong>「複製並前往 LINE」</strong>貼上傳送 → 3. 確認報價與車資並<strong>支付訂金</strong>後，預約即正式成立。
-      </div>
-    </div>
-  </div>
-
-  <!-- 手機底部固定浮動列 -->
-  <div class="sticky-bar">
-    <div class="sticky-inner">
-      <div class="total-display">
-        <span class="label">試算起跳總額</span>
-        <span class="amount" id="stickyTotal">$ 0</span>
-      </div>
-      <div class="btn-group">
-        <button type="button" class="btn-copy-only" id="btnCopyOnly" onclick="copyOnly()">僅複製</button>
-        <button type="button" class="btn-line-go" onclick="copyAndOpenLine()">複製並前往 LINE</button>
-      </div>
-    </div>
-  </div>
+  </dialog>
 
   <script>
-    // ====================================================
-    // 【重要設定】請把下方引號內的網址換成你的官方 LINE 連結！
-    // 例如：https://lin.ee/xxxxxxx
+    // 官方 LINE 與既有 Google Calendar 嵌入設定，維持原始日曆來源。
     const LINE_OA_URL = "https://lin.ee/ZFw2hE7";
-    // ====================================================
+    const CALENDAR_BASE_URL = "https://calendar.google.com/calendar/embed?src=tz85595369193%40gmail.com&ctz=Asia%2FTaipei&showTitle=0&showPrint=0&showCalendars=0&showTabs=0";
 
-    const BASE_CAL_URL = "https://calendar.google.com/calendar/embed?src=tz85595369193%40gmail.com&ctz=Asia%2FTaipei&showTitle=0&showPrint=0&showCalendars=0&showTabs=0";
-    const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+    const $ = (id) => document.getElementById(id);
+    const plansDialog = $("plansDialog");
 
-    document.getElementById("topLineBtn").href = LINE_OA_URL;
+    // 開啟與關閉半日／全天方案說明視窗。
+    $("openPlans").addEventListener("click", () => plansDialog.showModal());
+    $("closePlans").addEventListener("click", () => plansDialog.close());
+    plansDialog.addEventListener("click", (event) => {
+      if (event.target === plansDialog) plansDialog.close();
+    });
 
-    function formatDateTimeLocal(val) {
-      if (!val) return "";
-      const parts = val.split("T");
-      if (parts.length !== 2) return val;
-      const [datePart, timePart] = parts;
-      const [y, m, d] = datePart.split("-").map(Number);
-      if (!y || !m || !d) return val;
-      const dt = new Date(y, m - 1, d);
-      const weekday = WEEKDAYS[dt.getDay()];
-      const mm = String(m).padStart(2, "0");
-      const dd = String(d).padStart(2, "0");
-      return `${mm}/${dd} (${weekday}) ${timePart}`;
+    // 切換 Google Calendar 月檢視與週檢視。
+    function switchCalendar(mode) {
+      $("googleCalendar").src = CALENDAR_BASE_URL + "&mode=" + mode;
+      $("weekTab").classList.toggle("active", mode === "WEEK");
+      $("monthTab").classList.toggle("active", mode === "MONTH");
+    }
+    $("weekTab").addEventListener("click", () => switchCalendar("WEEK"));
+    $("monthTab").addEventListener("click", () => switchCalendar("MONTH"));
+
+    // 依服務類型更新費率、交通費欄位與預估金額。
+    function getEstimate() {
+      const serviceType = $("serviceType").value;
+      const hours = Number.parseFloat($("hoursInput").value);
+      const fare = serviceType === "onsite" ? Math.max(0, Number.parseFloat($("fareInput").value) || 0) : 0;
+      const rate = serviceType === "onsite" ? 300 : serviceType === "voice" ? 200 : 150;
+      const isValidHours = Number.isFinite(hours) && hours > 0 && hours <= (serviceType === "onsite" ? 10 : 24);
+      const serviceFee = isValidHours ? Math.round(hours * rate) : null;
+      const total = serviceFee === null ? null : serviceFee + fare;
+      return { serviceType, hours, fare, rate, serviceFee, total };
     }
 
-    function switchCalMode(mode) {
-      const frame = document.getElementById("googleCalFrame");
-      frame.src = `${BASE_CAL_URL}&mode=${mode}`;
-
-      document.getElementById("tabWeek").classList.toggle("active", mode === "WEEK");
-      document.getElementById("tabMonth").classList.toggle("active", mode === "MONTH");
+    function formatMoney(value) {
+      return "$" + Math.round(value).toLocaleString("zh-TW");
     }
 
-    function handleServiceChange() {
-      const select = document.getElementById("serviceType");
-      const selectedOption = select.options[select.selectedIndex];
-      const isOnsite = selectedOption.getAttribute("data-onsite") === "true";
-      const fareInput = document.getElementById("fareInput");
-      const fareHint = document.getElementById("fareHint");
-      const locationInput = document.getElementById("locationInput");
+    function updateEstimate() {
+      const type = $("serviceType").value;
+      const onsite = type === "onsite";
+      $("fareField").hidden = !onsite;
+      $("locationInput").placeholder = onsite ? "例如：台中西區、台中車站附近；暫時不需填完整地址" : "線上";
+      const estimate = getEstimate();
 
-      if (!isOnsite) {
-        fareInput.value = 0;
-        fareInput.disabled = true;
-        fareHint.textContent = "線上陪聊免收車資";
-        locationInput.placeholder = "例如：LINE 語音／文字聊天";
+      $("fareEstimate").textContent = formatMoney(estimate.fare);
+      $("serviceEstimate").textContent = estimate.serviceFee === null ? "待填寫時數" : formatMoney(estimate.serviceFee);
+      $("totalEstimate").textContent = estimate.total === null ? "待填寫" : formatMoney(estimate.total);
+      $("depositEstimate").textContent = estimate.total === null ? "待確認" : formatMoney(estimate.total * 0.5);
+      $("balanceEstimate").textContent = estimate.total === null ? "待確認" : formatMoney(estimate.total - estimate.total * 0.5);
+      $("totalLarge").textContent = estimate.total === null ? "$ —" : formatMoney(estimate.total);
+
+      if (onsite) {
+        $("estimateNote").textContent = "線下先以基本級距 $300／小時估算。一般協助為 $400～500／小時，高複雜度為 $600／小時，最終級距由小梅依內容確認。交通費另計。";
       } else {
-        fareInput.disabled = false;
-        if (fareInput.value === "0") {
-          fareInput.value = "";
-        }
-        fareHint.textContent = "大眾運輸、騎車或 Uber 實報實銷，不確定可先填 0";
-        locationInput.placeholder = "例如：詳細地址、捷運站出口或約定地標";
+        $("estimateNote").textContent = (type === "voice" ? "語音陪聊 $200／小時。" : "文字陪聊 $150／小時。") + "線上服務不計交通費，最終時段與費用仍需雙方確認。";
       }
-
-      updatePreview();
     }
 
-    function updatePreview() {
-      const select = document.getElementById("serviceType");
-      const selectedOption = select.options[select.selectedIndex];
-      const serviceName = selectedOption.value;
-      const rate = parseInt(selectedOption.getAttribute("data-rate"), 10);
-      const isOnsite = selectedOption.getAttribute("data-onsite") === "true";
+    // 將表單內容整理成可複製並傳送至官方 LINE 的詢問文字。
+    function buildBookingMessage() {
+      const estimate = getEstimate();
+      const serviceLabel = estimate.serviceType === "onsite" ? "線下陪伴" : estimate.serviceType === "voice" ? "語音陪聊" : "文字陪聊";
+      const dateValue = $("timeInput").value;
+      const dateText = dateValue ? new Date(dateValue).toLocaleString("zh-TW", { dateStyle: "medium", timeStyle: "short" }) : "尚未指定";
+      const amountText = estimate.total === null
+        ? "待依服務時數確認"
+        : "服務費 " + formatMoney(estimate.serviceFee) + "，交通費預估 " + formatMoney(estimate.fare) + "，預估總額 " + formatMoney(estimate.total) + "，訂金預估 " + formatMoney(estimate.total * 0.5) + "，尾款預估 " + formatMoney(estimate.total - estimate.total * 0.5);
 
-      if (isOnsite) {
-        document.getElementById("rateHint").textContent = "先以基本費率 $300 / 小時試算（實際依行程內容於 $300–600 之間微調報價）";
-      } else {
-        document.getElementById("rateHint").textContent = `目前費率：$${rate} / 小時（支援輸入 0.5 小時）`;
-      }
-
-      const task = document.getElementById("taskInput").value.trim();
-      const rawTime = document.getElementById("timeInput").value;
-      const time = formatDateTimeLocal(rawTime);
-      const location = document.getElementById("locationInput").value.trim();
-
-      const hoursRaw = document.getElementById("hoursInput").value;
-      const fareRaw = document.getElementById("fareInput").value;
-
-      const hours = hoursRaw !== "" ? parseFloat(hoursRaw) : null;
-      const fare = !isOnsite ? 0 : (fareRaw !== "" ? parseFloat(fareRaw) : null);
-
-      const serviceFee = hours !== null && !isNaN(hours) ? Math.round(hours * rate) : null;
-
-      let total = null;
-      if (serviceFee !== null) {
-        const validFare = fare !== null && !isNaN(fare) ? fare : 0;
-        total = serviceFee + validFare;
-      }
-
-      const fareText = !isOnsite ? "0" : (fare !== null && !isNaN(fare) ? fare : "___");
-      const hoursText = hours !== null && !isNaN(hours) ? hours : "___";
-      const serviceFeeText = serviceFee !== null ? serviceFee : "___";
-      const totalText = total !== null ? total : "___";
-
-      document.getElementById("stickyTotal").textContent = total !== null ? `$ ${total}` : "$ ___";
-
-      const formattedText =
-`1. 委託任務：${task}
-2. 委託時間：${time}
-3. 委託地點：${location}
-4. 費用試算：
-車資 $ ${fareText}，${serviceName} ${hoursText} 小時 $ ${serviceFeeText}，總共 $${totalText}`;
-
-      document.getElementById("bookingTemplate").textContent = formattedText;
+      return [
+        "出租小梅｜預約詢問",
+        "服務類型：" + serviceLabel,
+        "委託內容：" + ($("taskInput").value.trim() || "尚未填寫"),
+        "預計日期與開始時間：" + dateText,
+        "地點／區域：" + ($("locationInput").value.trim() || (estimate.serviceType === "onsite" ? "尚未填寫" : "線上")),
+        "預計時數：" + (Number.isFinite(estimate.hours) && estimate.hours > 0 ? estimate.hours + " 小時" : "尚未填寫"),
+        "其他需求：" + ($("extraInput").value.trim() || "無"),
+        "費用試算：" + amountText,
+        "以上為初步詢問，請協助確認可預約時段與最終報價。"
+      ].join("\n");
     }
 
-    function fallbackCopy(text) {
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      let ok = false;
+    // 使用瀏覽器剪貼簿 API，若不可用則提示手動複製。
+    async function copyBookingMessage() {
+      const message = buildBookingMessage();
       try {
-        ok = document.execCommand("copy");
-      } catch (err) {
-        ok = false;
-      }
-      document.body.removeChild(textarea);
-      return ok;
-    }
-
-    function copyOnly() {
-      const text = document.getElementById("bookingTemplate").textContent;
-      const btn = document.getElementById("btnCopyOnly");
-
-      const done = (ok) => {
-        if (ok) {
-          btn.textContent = "已複製";
-          setTimeout(() => {
-            btn.textContent = "僅複製";
-          }, 1800);
-        } else {
-          alert("複製失敗，請長按預覽框文字手動複製。");
-        }
-      };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(fallbackCopy(text)));
-      } else {
-        done(fallbackCopy(text));
+        await navigator.clipboard.writeText(message);
+        $("copyBooking").textContent = "已複製預約資訊";
+        window.setTimeout(() => { $("copyBooking").textContent = "複製預約資訊"; }, 1800);
+      } catch (error) {
+        window.prompt("目前無法自動複製，請手動複製以下內容：", message);
       }
     }
 
-    function copyAndOpenLine() {
-      const text = document.getElementById("bookingTemplate").textContent;
+    // 服務類型或表單欄位變動時，重新計算預估費用。
+    $("bookingForm").addEventListener("input", updateEstimate);
+    $("bookingForm").addEventListener("change", updateEstimate);
+    $("copyBooking").addEventListener("click", copyBookingMessage);
 
-      const openLine = () => {
-        window.open(LINE_OA_URL, "_blank", "noopener");
-      };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(openLine).catch(() => {
-          fallbackCopy(text);
-          openLine();
-        });
-      } else {
-        fallbackCopy(text);
-        openLine();
-      }
-    }
-
-    handleServiceChange();
+    // LINE 按鈕固定使用官方帳號網址，預約文字由使用者複製後貼上。
+    $("lineBooking").href = LINE_OA_URL;
+    updateEstimate();
   </script>
 </body>
 </html>
