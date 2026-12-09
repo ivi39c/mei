@@ -110,8 +110,7 @@ dialog#plansDialog {
   font-size: 18px;
   white-space: nowrap;
 }
-#plansDialog .plan-heading small,
-#plansDialog .package-item strong small {
+#plansDialog .plan-heading small {
   font-size: 11px;
   font-weight: 500;
 }
@@ -171,9 +170,7 @@ dialog#plansDialog {
 @media (max-width: 760px) {
   #plansDialog .dialog-content { padding: 21px 18px 20px; }
   #plansDialog .dialog-head h2 { font-size: 21px; }
-#plansDialog .package-item { padding: 12px 10px; }
-  #plansDialog .package-item > strong { font-size: 21px; }
-  .appointment-input { font-size: 16px; }
+.appointment-input { font-size: 16px; }
   .field { min-width: 0; }
   .booking-form { min-width: 0; }
 }
@@ -333,4 +330,59 @@ dialog#plansDialog {
   #plansDialog .plan-heading { align-items: baseline; }
   #plansDialog .plan-heading h4 { font-size: 14px; }
   #plansDialog .plan-duration { margin-left: 4px; font-size: 10px; }
+}
+
+
+/* 預約日期與時間：拆成兩個清楚欄位，減少原本整合框的擁擠感。 */
+.appointment-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: 12px;
+}
+.appointment-control {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+.appointment-control > label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.appointment-control input,
+.appointment-control select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #D9E1D5;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.4;
+  box-shadow: 0 2px 8px rgba(38,58,45,.025);
+}
+.appointment-control input { color-scheme: light; }
+.appointment-control select { cursor: pointer; }
+.appointment-control input:focus,
+.appointment-control select:focus {
+  outline: none;
+  border-color: #91B77D;
+  box-shadow: 0 0 0 3px rgba(145,183,125,.13);
+}
+.appointment-control select:disabled {
+  background: #F6F7F4;
+  color: #9AA49A;
+  cursor: not-allowed;
+}
+.appointment-field > .field-hint { margin-top: 8px; }
+@media (max-width: 760px) {
+  .appointment-fields { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .appointment-control input,
+  .appointment-control select { min-height: 50px; font-size: 16px; }
 }
