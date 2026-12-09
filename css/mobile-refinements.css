@@ -386,3 +386,132 @@ dialog#plansDialog {
   .appointment-control input,
   .appointment-control select { min-height: 50px; font-size: 16px; }
 }
+
+
+/* 本輪視覺修正：恢復簡潔的首頁導覽，並改善預約與計價彈窗的閱讀節奏。 */
+
+/* 探索服務內容恢復置中、輕量的文字導覽，不使用卡片外框。 */
+.hero-scroll-link {
+  display: flex;
+  width: fit-content;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 24px auto 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-muted);
+}
+.hero-scroll-copy { align-items: center; gap: 0; }
+.hero-scroll-copy strong { color: var(--color-text); font-size: 13px; font-weight: 500; letter-spacing: .06em; }
+.hero-scroll-copy small { display: none; }
+.hero-scroll-icon {
+  display: inline-grid;
+  width: auto;
+  height: auto;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-primary-dark);
+  font-size: 16px;
+}
+.hero-scroll-link:hover {
+  transform: translateY(2px);
+  border: 0;
+  background: transparent;
+}
+
+/* 預約時間採一致的雙欄控制項，標籤與輸入框緊密對齊。 */
+.appointment-fields {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: 10px;
+}
+.appointment-control { gap: 5px; }
+.appointment-control > label {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.appointment-control input,
+.appointment-control select {
+  min-height: 50px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.appointment-main-label {
+  margin-bottom: 8px;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.appointment-field > .field-hint { margin-top: 7px; }
+
+/* 彈窗本身負責高度，內容區獨立捲動，確保底部說明不會被裁切。 */
+dialog#plansDialog {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, calc(100% - 28px));
+  max-height: min(86dvh, 780px);
+  overflow: hidden;
+}
+#plansDialog .dialog-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(86dvh, 780px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 26px 20px;
+}
+#plansDialog .dialog-intro { margin: 9px 0 14px; }
+#plansDialog .plan-section { margin-top: 14px; }
+#plansDialog .plan-section-title { margin-bottom: 3px; }
+#plansDialog .plan { padding: 10px 0; }
+#plansDialog .plan p,
+#plansDialog .extension-section > p { margin-top: 4px; line-height: 1.6; }
+#plansDialog .dialog-note {
+  margin-top: 13px;
+  padding-top: 11px;
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  .hero-scroll-link { margin-top: 20px; }
+  .appointment-fields {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 9px;
+  }
+  .appointment-control input,
+  .appointment-control select {
+    min-height: 50px;
+    padding: 8px;
+    font-size: 14px;
+  }
+  .appointment-main-label { margin-bottom: 7px; }
+  #plansDialog {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+  }
+  #plansDialog .dialog-content {
+    max-height: calc(100dvh - 24px);
+    padding: 18px 17px 17px;
+  }
+  #plansDialog .dialog-head h2 { font-size: 20px; }
+  #plansDialog .dialog-intro { margin: 8px 0 11px; font-size: 12px; }
+  #plansDialog .plan-section { margin-top: 12px; }
+  #plansDialog .plan { padding: 9px 0; }
+  #plansDialog .plan-heading h4 { font-size: 13px; }
+  #plansDialog .plan-heading strong { font-size: 16px; }
+  #plansDialog .plan p,
+  #plansDialog .extension-section > p { font-size: 12px; }
+  #plansDialog .dialog-note { margin-top: 11px; padding-top: 9px; font-size: 10px; }
+}
