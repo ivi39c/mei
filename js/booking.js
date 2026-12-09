@@ -6,7 +6,7 @@ function formatMoney(value) {
   return "$" + Math.round(value).toLocaleString("zh-TW");
 }
 
-// 初始化整合式日期時間欄位，時間選項固定為每小時的 00 與 30 分。
+// 初始化日期與時間雙欄位，時間選項固定為每小時的 00 與 30 分。
 function initAppointmentPicker() {
   const dateInput = $("dateInput");
   const timeSelect = $("startTimeInput");
@@ -45,19 +45,22 @@ function initAppointmentPicker() {
 
     timeSelect.disabled = false;
     timeSelect.options[0].textContent = "選擇開始時間";
-    const current = new Date();
     const selectedIsToday = selectedDate === localDate;
-    const earliest = new Date(current);
+    const earliest = new Date();
     earliest.setSeconds(0, 0);
-    const remainder = earliest.getMinutes() < 30 ? 30 - earliest.getMinutes() : 60 - earliest.getMinutes();
+
+    // 將最早可預約時間進位至下一個半小時，並保留跨日後的完整日期資訊。
+    const remainder = earliest.getMinutes() < 30
+      ? 30 - earliest.getMinutes()
+      : 60 - earliest.getMinutes();
     earliest.setMinutes(earliest.getMinutes() + remainder);
 
     Array.from(timeSelect.options).forEach((option) => {
       if (!option.value) return;
-      const [hour, minute] = option.value.split(":").map(Number);
-      const optionMinutes = hour * 60 + minute;
-      const earliestMinutes = earliest.getHours() * 60 + earliest.getMinutes();
-      option.disabled = selectedIsToday && optionMinutes < earliestMinutes;
+      const optionDateTime = new Date(selectedDate + "T" + option.value + ":00");
+
+      // 直接比較完整時間，避免當天接近午夜時錯誤放行已過時段。
+      option.disabled = selectedIsToday && optionDateTime <= earliest;
     });
 
     if (timeSelect.selectedOptions[0]?.disabled) timeSelect.value = "";
