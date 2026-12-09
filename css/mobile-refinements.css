@@ -123,17 +123,6 @@ dialog#plansDialog {
   line-height: 1.7;
 }
 #plansDialog .plan .plan-hint { color: #849187; font-size: 12px; }
-#plansDialog .package-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-#plansDialog .package-item {
-  padding: 16px;
-  border: 1px solid #E5EBDD;
-  border-radius: 10px;
-  background: #FBFCF8;
-}
-#plansDialog .package-duration { color: var(--color-text-muted); font-size: 11px; }
-#plansDialog .package-item h4 { margin: 5px 0 8px; font-size: 15px; }
-#plansDialog .package-item > strong { color: var(--color-primary-dark); font-size: 24px; letter-spacing: -.03em; }
-#plansDialog .package-item p { margin: 8px 0 0; color: var(--color-text-muted); font-size: 11px; line-height: 1.7; }
 #plansDialog .dialog-note {
   margin: 22px 0 0;
   padding-top: 14px;
@@ -182,8 +171,7 @@ dialog#plansDialog {
 @media (max-width: 760px) {
   #plansDialog .dialog-content { padding: 21px 18px 20px; }
   #plansDialog .dialog-head h2 { font-size: 21px; }
-  #plansDialog .package-grid { gap: 8px; }
-  #plansDialog .package-item { padding: 12px 10px; }
+#plansDialog .package-item { padding: 12px 10px; }
   #plansDialog .package-item > strong { font-size: 21px; }
   .appointment-input { font-size: 16px; }
   .field { min-width: 0; }
@@ -195,19 +183,26 @@ dialog#plansDialog {
 .hero-actions { margin-bottom: 0; }
 .hero-scroll-link {
   display: flex;
-  width: fit-content;
-  flex-direction: column;
+  width: min(100%, 310px);
+  min-height: 68px;
   align-items: center;
-  gap: 5px;
-  margin: 24px auto 0;
-  color: var(--color-text-muted);
-  font-size: 12px;
-  letter-spacing: .08em;
+  justify-content: center;
+  gap: 18px;
+  margin: 28px auto 0;
+  padding: 12px 18px;
+  border: 1px solid #E3E9DE;
+  border-radius: 8px;
+  background: rgba(255,255,255,.72);
+  color: var(--color-text);
   text-decoration: none;
-  transition: color .2s ease, transform .2s ease;
+  box-shadow: 0 6px 20px rgba(38,58,45,.035);
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
 }
-.hero-scroll-link span { color: var(--color-primary); font-size: 18px; line-height: 1; }
-.hero-scroll-link:hover { color: var(--color-primary-dark); transform: translateY(2px); }
+.hero-scroll-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.hero-scroll-copy strong { font-size: 14px; font-weight: 600; letter-spacing: .04em; }
+.hero-scroll-copy small { color: var(--color-text-muted); font-size: 11px; }
+.hero-scroll-icon { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border: 1px solid #DCE6D6; border-radius: 50%; color: var(--color-primary-dark); font-size: 17px; line-height: 1; }
+.hero-scroll-link:hover { transform: translateY(2px); border-color: #B9CBAF; background: #fff; }
 
 /* 計價入口維持文字連結感，避免與預約主 CTA 搶視覺焦點。 */
 #pricing .text-link {
@@ -328,4 +323,14 @@ dialog#plansDialog {
 }
 @media (min-width: 761px) {
   .hero-scroll-link { margin-top: 24px; }
+}
+
+
+/* 半日與全天方案沿用每小時計價的文字列與細分隔線，不使用色塊卡片。 */
+#plansDialog .plan-duration { margin-left: 7px; color: var(--color-text-muted); font-size: 11px; font-weight: 400; white-space: nowrap; }
+@media (max-width: 760px) {
+  .hero-scroll-link { width: min(100%, 300px); margin-top: 24px; }
+  #plansDialog .plan-heading { align-items: baseline; }
+  #plansDialog .plan-heading h4 { font-size: 14px; }
+  #plansDialog .plan-duration { margin-left: 4px; font-size: 10px; }
 }
