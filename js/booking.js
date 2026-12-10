@@ -1,7 +1,8 @@
 // 預約模組：管理時間選項、費用試算、預約文字與剪貼簿。
 // 修訂版（2026-12-10）：
 // 1. 防衝突：載入 availability.json，擋掉已知忙碌時段的重疊開始時間。
-// 2. 流程：表單不問稱呼與聯絡方式，客人複製預約資訊後自己選擇貼到 LINE 或 Threads 傳給小梅，複製成功後只顯示「已複製」，不自動開啟 LINE。
+// 2. 流程：表單不問稱呼與聯絡方式，客人複製預約資訊後自己選擇貼到 LINE 或 Threads 傳給小梅。
+//    主按鈕「複製預約資訊」只複製不跳轉；次按鈕「LINE 詢問預約」先驗證＋複製，成功才跳去 LINE，驗證失敗不跳轉。
 // 3. 報價：線下一律以 $450／小時中間價試算（線下 $300～600／小時，實際費用以討論後小梅確認為準），預估區即時顯示訂金 50% 與尾款 50%。
 const LINE_OA_URL = "https://lin.ee/ZFw2hE7";
 const $ = (id) => document.getElementById(id);
@@ -118,7 +119,10 @@ function initAppointmentPicker() {
       option.disabled = isPast || isBusy;
     });
 
-    if (timeSelect.selectedOptions[0]?.disabled) timeSelect.value = "";
+    // 不在這裡悄悄清除已選時間：若改時數／換日期後原本的時間變成衝突，
+    // 留著它，讓下方的衝突警告與送出驗證直接說明原因。
+    // 之前的做法是直接把值清空，警告又因時間為空而跟著消失，
+    // 客人只會看到「請選擇開始時間」，以為明明選了時間卻被說沒選。
     updateConflictWarning();
   }
 
@@ -241,10 +245,19 @@ function showFormErrors(errors) {
   if (!errorBox) return;
   if (!errors.length) {
     errorBox.hidden = true;
-    errorBox.textContent = "";
+    errorBox.replaceChildren();
     return;
   }
-  errorBox.textContent = "請先補齊以下資訊：" + errors.map((e) => e.message).join(" ");
+  // 錯誤一條一行列出，不要全擠在同一段：之前是把全部訊息用空白接成一段，
+  // 客人看不出到底是哪個欄位沒填，填了地點還是繼續報錯。
+  const title = document.createElement("div");
+  title.textContent = "請先補齊以下資訊：";
+  const items = errors.map((e) => {
+    const item = document.createElement("div");
+    item.textContent = "・" + e.message;
+    return item;
+  });
+  errorBox.replaceChildren(title, ...items);
   errorBox.hidden = false;
   const firstField = $(errors[0].field);
   if (firstField) firstField.focus();
@@ -305,11 +318,16 @@ function buildBookingMessage() {
   return lines.join("\n");
 }
 
-async function copyBookingMessage() {
-  // 先驗證，失敗時只顯示中文提示，不產生、不複製不完整的訊息。
+async function copyBookingMessage({ openLineAfterCopy = false } = {}) {
+  // 先驗證，失敗時只顯示中文提示，不產生、不複製不完整的訊息，也不跳轉。
   const validation = validateBooking();
   showFormErrors(validation.errors);
-  if (!validation.ok) return;
+  if (!validation.ok) return false;
+
+  // LINE 按鈕要「複製＋跳轉」：驗證通過後立刻開 LINE 分頁（仍在點擊手勢內，
+  // 才不會被瀏覽器當彈出視窗擋掉），再去複製；複製成功後客人在那邊直接貼上。
+  // 若剪貼簿失敗走手動複製提示，LINE 分頁也已經開著，客人手動複製完一樣能貼。
+  const lineWindow = openLineAfterCopy ? window.open(LINE_OA_URL, "_blank", "noopener") : null;
 
   const message = buildBookingMessage();
   const copyButton = $("copyBooking");
@@ -318,15 +336,17 @@ async function copyBookingMessage() {
     if (ok) {
       copyButton.textContent = "已複製";
       window.setTimeout(() => { copyButton.textContent = originalText; }, 2500);
-      // 複製成功後不自動開啟 LINE，客人自己選擇貼到 LINE 或 Threads。
+      // 主按鈕只複製不跳轉；LINE 按鈕才跳去 LINE（分頁已在上面開好）。
+      if (lineWindow) lineWindow.focus();
     } else {
       window.prompt("目前無法自動複製，請手動複製以下內容：", message);
     }
+    return ok;
   };
 
   try {
     await navigator.clipboard.writeText(message);
-    done(true);
+    return done(true);
   } catch (error) {
     // 剪貼簿 API 不可用時，改用舊式複製；再失敗才提示手動複製。
     try {
@@ -338,9 +358,9 @@ async function copyBookingMessage() {
       textarea.select();
       const ok = document.execCommand("copy");
       document.body.removeChild(textarea);
-      done(ok);
+      return done(ok);
     } catch (fallbackError) {
-      done(false);
+      return done(false);
     }
   }
 }
@@ -354,7 +374,14 @@ export function initBooking() {
   initAppointmentPicker();
   form.addEventListener("input", () => { updateEstimate(); updateConflictWarning(); });
   form.addEventListener("change", () => { updateEstimate(); updateConflictWarning(); });
-  copyButton.addEventListener("click", copyBookingMessage);
+  copyButton.addEventListener("click", () => copyBookingMessage());
+  // LINE 按鈕是「複製＋跳轉」：先驗證＋複製，成功才跳去 LINE；
+  // 驗證失敗時 preventDefault，不跳轉、只顯示錯誤。
+  // href 保留連到 LINE，作為無 JS 或中鍵開啟時的備援。
+  lineButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    copyBookingMessage({ openLineAfterCopy: true });
+  });
   lineButton.href = LINE_OA_URL;
   updateEstimate();
 
