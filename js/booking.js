@@ -1,17 +1,16 @@
 // 預約模組：管理時間選項、費用試算、預約文字與剪貼簿。
 // 修訂版（2026-12-10）：
 // 1. 防衝突：載入 availability.json，擋掉已知忙碌時段的重疊開始時間。
-// 2. 流程：新增稱呼與聯絡方式必填驗證，複製成功後自動開啟 LINE。
-// 3. 報價：線下依服務級距計價，預估區即時顯示訂金 50% 與尾款 50%。
+// 2. 流程：表單不問稱呼與聯絡方式，客人複製預約資訊後到 LINE 或 Threads 傳給小梅，複製成功後自動開啟 LINE。
+// 3. 報價：線下一律以 $450／小時中間價試算（線下 $300～600／小時，實際費用以討論後小梅確認為準），預估區即時顯示訂金 50% 與尾款 50%。
 const LINE_OA_URL = "https://lin.ee/ZFw2hE7";
 const $ = (id) => document.getElementById(id);
 
-// 線下級距：一般協助實際為 $400～500／小時，這裡以 $450 作為試算中間值。
-const ONSITE_TIERS = {
-  basic: { rate: 300, label: "基本陪伴" },
-  standard: { rate: 450, label: "一般協助" },
-  complex: { rate: 600, label: "高複雜度" },
-};
+// 線下預估一律以 $450／小時中間價試算：線下三個級距為 $300、$400～500、$600，
+// $450 既是一般協助 $400～500 的中間值，也是 $300 到 $600 的中間值；
+// 級距是和小梅討論之後才確認的結果，不由客人在表單上自行選擇。
+// 實際費用以討論後小梅確認為準。
+const ONSITE_RATE = 450;
 
 function formatMoney(value) {
   return "$" + Math.round(value).toLocaleString("zh-TW");
@@ -158,21 +157,13 @@ function updateConflictWarning() {
   }
 }
 
-// ---- 計價 ----
-function getTier() {
-  const tierSelect = $("tierSelect");
-  const tierKey = tierSelect ? tierSelect.value : "basic";
-  return ONSITE_TIERS[tierKey] || ONSITE_TIERS.basic;
-}
-
 // 依服務類型與時數計算服務費及交通費。
 function getEstimate() {
   const serviceType = $("serviceType").value;
   const hours = Number.parseFloat($("hoursInput").value);
   const fare = serviceType === "onsite" ? Math.max(0, Number.parseFloat($("fareInput").value) || 0) : 0;
-  const tier = getTier();
-  // 線下依級距計價；線上固定費率。
-  const rate = serviceType === "onsite" ? tier.rate
+  // 線下一律以 $450／小時中間價試算；線上固定費率。
+  const rate = serviceType === "onsite" ? ONSITE_RATE
     : serviceType === "voice" ? 200 : 150;
   const maxHours = serviceType === "onsite" ? 10 : 8;
 
@@ -184,7 +175,7 @@ function getEstimate() {
   // 訂金 50%、尾款 50%，以預估總額計算。
   const deposit = total === null ? null : Math.round(total * 0.5);
   const balance = total === null || deposit === null ? null : total - deposit;
-  return { serviceType, tier, rate, hours, fare, serviceFee, total, deposit, balance };
+  return { serviceType, rate, hours, fare, serviceFee, total, deposit, balance };
 }
 
 function updateEstimate() {
@@ -194,8 +185,6 @@ function updateEstimate() {
 
   // 線下服務單日上限 10 小時，線上陪聊最多 8 小時。
   hoursInput.max = onsite ? "10" : "8";
-  const tierField = $("tierField");
-  if (tierField) tierField.hidden = !onsite;
   $("fareField").hidden = !onsite;
   $("locationInput").closest(".field").hidden = !onsite;
   $("locationInput").placeholder = onsite ? "例如：台中西區、台中車站附近；暫時不需填完整地址" : "線上";
@@ -210,9 +199,8 @@ function updateEstimate() {
   $("totalLarge").textContent = estimate.total === null ? "$ —" : formatMoney(estimate.total);
 
   $("estimateNote").textContent = onsite
-    ? "線下依級距試算：" + estimate.tier.label + " $" + estimate.rate + "／小時" +
-      "（一般協助實際 $400～500／小時，以 $450 試算）。" +
-      "半日 6 小時 $1,800 起、全天 8 小時 $2,400 起，實際依級距確認；" +
+    ? "線下預估以 $450／小時中間價試算（線下 $300～600／小時，實際費用以討論後小梅確認為準）。" +
+      "半日 6 小時 $1,800 起、全天 8 小時 $2,400 起；" +
       "訂金為預估總額 50%，尾款於服務結束後支付。交通費只是預估，可改為 0 或依實際調整，另行確認。"
     : (type === "voice" ? "語音陪聊 $200／小時。" : "文字陪聊 $150／小時。") + "線上服務不計交通費，訂金為預估總額 50%，最終時段與費用仍需雙方確認。";
 }
@@ -223,15 +211,8 @@ function validateBooking() {
   const estimate = getEstimate();
   const isOnsite = estimate.serviceType === "onsite";
 
-  const name = $("nameInput").value.trim();
-  if (!name) errors.push({ field: "nameInput", message: "請填寫稱呼。" });
-
-  const lineId = $("lineIdInput").value.trim();
-  const phone = $("phoneInput").value.trim();
-  if (!lineId && !phone) {
-    errors.push({ field: "lineIdInput", message: "LINE ID 或電話至少填一種，方便小梅聯繫你確認時段與報價。" });
-  }
-
+  // 不問稱呼與聯絡方式：客人複製預約資訊後會自己發到 LINE 或 Threads，
+  // 小梅在那邊就能看到是誰。驗證只檢查服務內容、日期、時間、時數。
   if (!$("taskInput").value.trim()) errors.push({ field: "taskInput", message: "請填寫想委託的內容。" });
   if (!$("dateInput").value) errors.push({ field: "dateInput", message: "請選擇預約日期。" });
   if (!$("startTimeInput").value) errors.push({ field: "startTimeInput", message: "請選擇開始時間。" });
@@ -274,7 +255,6 @@ function showFormErrors(errors) {
 function buildBookingMessage() {
   const estimate = getEstimate();
   const isOnsite = estimate.serviceType === "onsite";
-  const tierLabel = isOnsite ? "（" + estimate.tier.label + " $" + estimate.rate + "／小時）" : "";
   const serviceLabel = isOnsite ? "線下陪伴" : estimate.serviceType === "voice" ? "語音陪聊" : "文字陪聊";
   const dateValue = $("dateInput").value;
   const timeValue = $("startTimeInput").value;
@@ -302,15 +282,8 @@ function buildBookingMessage() {
     timeText = formatTime(startHour, startMinute) + "～" + endLabel;
   }
 
-  const name = $("nameInput").value.trim();
-  const lineId = $("lineIdInput").value.trim();
-  const phone = $("phoneInput").value.trim();
-  const contact = [lineId ? "LINE ID：" + lineId : null, phone ? "電話：" + phone : null].filter(Boolean).join("，");
-
   const lines = [
     "出租小梅｜預約詢問", "",
-    "稱呼：" + name,
-    "聯絡方式：" + contact,
     "委託任務：" + $("taskInput").value.trim(),
     "委託時間：" + dateText + " " + timeText + "（" + hours + " 小時）",
   ];
@@ -320,7 +293,9 @@ function buildBookingMessage() {
   const extraDetails = $("extraInput").value.trim();
   if (extraDetails) lines.push("其他需求：" + extraDetails);
   lines.push("", "費用試算：");
-  lines.push(serviceLabel + tierLabel + "：" + formatMoney(estimate.serviceFee));
+  lines.push(isOnsite
+    ? serviceLabel + "：預估以 $450／小時中間價試算，" + formatMoney(estimate.serviceFee)
+    : serviceLabel + "：" + formatMoney(estimate.serviceFee));
   if (isOnsite) {
     lines.push("交通費：" + formatMoney(estimate.fare));
   }

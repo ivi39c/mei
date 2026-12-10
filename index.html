@@ -106,7 +106,7 @@
 
     <section id="pricing">
       <div class="container">
-        <div class="section-heading"><div class="eyebrow">PRICING</div><h2>清楚的價格，彈性的安排</h2><p>線下服務依行程內容、複雜度與所需配合程度確認級距。預約表單會先以基本費率估算，最後報價由小梅確認。</p></div>
+        <div class="section-heading"><div class="eyebrow">PRICING</div><h2>清楚的價格，彈性的安排</h2><p>線下服務依行程內容、複雜度與所需配合程度確認級距。預約表單會先以 $450／小時中間價試算，最後報價由小梅確認。</p></div>
         <div class="pricing-grid" aria-label="服務價格摘要">
           <div class="price-item">
             <h3>線下陪伴</h3>
@@ -158,7 +158,7 @@
 
     <section id="availability" class="section-soft">
       <div class="container">
-        <div class="section-heading"><div class="eyebrow">AVAILABILITY</div><h2>近期可預約時段</h2><p>以下根據目前已知的忙碌時段調整，完整時段仍需與小梅確認</p></div>
+        <div class="section-heading"><div class="eyebrow">AVAILABILITY</div><h2>近期可預約時段</h2><p>以下時間已有預約，其他時間可與小梅確認哦</p></div>
         <div class="availability-shell">
           <ul class="availability-list" id="availabilityList" aria-live="polite"><li class="availability-fallback">正在載入可預約時段…</li></ul>
           <p class="availability-updated" id="availabilityUpdated"></p>
@@ -172,10 +172,6 @@
         <div class="booking-layout">
           <form class="booking-form" id="bookingForm">
             <div class="field"><label for="serviceType">服務類型</label><select id="serviceType"><option value="onsite">線下陪伴</option><option value="voice">語音陪聊</option><option value="text">文字陪聊</option></select></div>
-            <div class="field" id="tierField"><label for="tierSelect">服務級距（線下）</label><select id="tierSelect"><option value="basic">基本陪伴 $300／小時</option><option value="standard">一般協助 $450／小時</option><option value="complex">高複雜度 $600／小時</option></select><div class="field-hint">一般協助實際為 $400～500／小時，這裡以 $450 試算；最終報價由小梅確認。半日 6 小時 $1,800 起、全天 8 小時 $2,400 起。</div></div>
-            <div class="field"><label for="nameInput">稱呼 *</label><input id="nameInput" type="text" placeholder="例如：小陳" autocomplete="name"></div>
-            <div class="field"><label for="lineIdInput">LINE ID</label><input id="lineIdInput" type="text" placeholder="例如：mei123" autocomplete="username"></div>
-            <div class="field"><label for="phoneInput">電話</label><input id="phoneInput" type="tel" placeholder="例如：0912-345-678" autocomplete="tel"><div class="field-hint">LINE ID 或電話至少填一種，方便小梅聯繫你確認時段與報價。</div></div>
             <div class="field"><label for="taskInput">想委託的內容</label><textarea id="taskInput" rows="1" placeholder="例如：陪同看診、吃飯聊天、逛街購物，或其他安排"></textarea></div>
             <div class="field appointment-field">
               <div class="appointment-main-label">預約日期與時間</div>
@@ -206,7 +202,7 @@
             <div class="estimate-row"><span>訂金 50%</span><span id="depositEstimate">待填寫</span></div>
             <div class="estimate-row"><span>尾款 50%</span><span id="balanceEstimate">待填寫</span></div>
             <div class="estimate-total"><span>預估金額</span><strong id="totalLarge">$ —</strong></div>
-            <p class="estimate-note" id="estimateNote">線下依級距試算：基本陪伴 $300／小時、一般協助 $450／小時（實際 $400～500）、高複雜度 $600／小時。訂金為預估總額 50%。</p>
+            <p class="estimate-note" id="estimateNote">線下預估以 $450／小時中間價試算（線下 $300～600／小時，實際費用以討論後小梅確認為準）。訂金為預估總額 50%。</p>
             <div class="estimate-actions">
               <button class="button button-primary" type="button" id="copyBooking">複製預約資訊並前往 LINE</button>
               <a class="button button-secondary" id="lineBooking" href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a>
