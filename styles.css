@@ -187,3 +187,6 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; }
     }
+    /* 修訂版新增：衝突警告與表單錯誤提示，沿用原有配色。 */
+    .form-warning { color: #9a4a1f; background: #fff0d5; border: 1px solid #f0c98a; border-radius: 3px; padding: 8px 10px; font-size: 13px; }
+    .form-error { color: #8c2f2f; background: #fdecea; border: 1px solid #f0b4b4; border-radius: 3px; padding: 10px 12px; font-size: 14px; }
