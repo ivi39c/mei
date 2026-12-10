@@ -39,14 +39,24 @@
   .availability-shell { padding: 10px; }
   .availability-shell h3 { font-size: 15px; }
   .calendar-note { font-size: 12px; line-height: 1.6; }
-  /* 第四批：手機周曆改成直向卡片堆疊，不擠成 7 欄。14 天全部看得到，
-     不用左右滑，每張卡片是「日期＋狀態」一排，字夠大、點按區域夠寬。 */
-  .week-calendar { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
-  .week-day { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 0; padding: 12px 14px; }
-  .week-day-head { flex-direction: column; gap: 0; }
-  .week-day-date { font-size: 16px; }
-  .week-day-free, .week-day-busy { font-size: 14px; }
-  .week-day-hint { text-align: left; }
+  /* 第五批：手機周曆改成緊湊兩欄，一個畫面看完 14 天。
+     使用者希望不用滑動、不用「本週／下週」切換，一眼看清兩週可預約時間，
+     所以 14 天維持全部渲染，只是手機改成兩欄 × 7 排，總高約 580px，
+     比單欄直向堆疊（約 1100px）短一半以上。桌面版一排 7 天不動。 */
+  .week-calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .week-day { display: flex; flex-direction: column; gap: 5px; min-height: 0; padding: 8px 8px 7px; position: relative; }
+  .week-day-head { flex-direction: row; flex-wrap: nowrap; align-items: baseline; gap: 4px; }
+  .week-day-weekday { font-size: 12px; white-space: nowrap; }
+  .week-day-date { font-size: 15px; white-space: nowrap; }
+  /* 「今天」標籤改成右上角浮動，不佔版面、不把卡片撐高。 */
+  .week-day-today { position: absolute; top: 7px; right: 7px; padding: 1px 6px; font-size: 10px; }
+  .week-day.is-today .week-day-head { padding-right: 30px; }
+  .week-day-body { gap: 4px; }
+  .week-day-free, .week-day-busy { font-size: 12px; padding: 5px 4px; }
+  .week-day-busy { line-height: 1.45; }
+  /* 手機格子小，「其餘時段可先詢問」每張忙碌卡片都重複一次，藏起來省高度；
+     空閒日已有「可先詢問」，忙碌日只留時間塊，語意不變。 */
+  .week-day-hint { display: none; }
 
   .booking-layout { gap: 20px; }
   .booking-form { gap: 14px; }
