@@ -98,7 +98,6 @@
     .calendar-tabs { display: flex; gap: 6px; }
     .calendar-tabs button { min-height: 38px; padding: 6px 13px; border: 1px solid var(--color-border); background: #fff; color: var(--color-text-muted); cursor: pointer; }
     .calendar-tabs button.active { border-color: var(--color-primary-dark); color: var(--color-primary-dark); }
-    .calendar-note { margin: 0 0 12px; color: var(--color-text-muted); font-size: 13px; }
     .calendar-frame { width: 100%; height: 560px; border: 0; }
     .booking-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); gap: 56px; align-items: start; }
     .booking-form { display: grid; gap: 18px; }
@@ -202,22 +201,14 @@
     .about-photo { display: grid; place-items: center; min-height: 220px; padding: 20px; border: 1px dashed var(--color-border); border-radius: 12px; background: #fff; color: var(--color-text-muted); font-size: 14px; text-align: center; }
     .about-photo small { display: block; margin-top: 6px; font-size: 12px; }
     .availability-shell { padding: 18px; border: 1px solid var(--color-border); background: #fff; }
-    .availability-shell h3 { margin: 0 0 8px; font-size: 17px; }
-    /* 第六批再簡化：迷你月曆底色統一，不再用灰綠區分忙碌／空閒。
-       所有日期格子同一個底色（白），時間直接以純文字填在格子裡，
-       不給時間加色塊、不給「可先詢問」加綠塊；整體只靠細邊框和
-       一條淺分隔線維持格子感。已預約／可詢問的意思改由上方圖例
-       一句話講清楚。半點時間仍拆兩行，多段上下排。 */
-    .week-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-    .week-day { display: flex; min-height: 104px; flex-direction: column; gap: 6px; padding: 10px 6px 8px; border: 1px solid var(--color-border); border-radius: 12px; background: #fff; }
-    .week-day.is-today { border-color: var(--color-primary-dark); box-shadow: 0 0 0 1px var(--color-primary-dark); }
-    .week-day-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
-    .week-day-weekday { color: var(--color-text-muted); font-size: 12px; }
-    .week-day-date { color: var(--color-text); font-size: 16px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-    .week-day-today { padding: 1px 7px; border-radius: 999px; background: var(--color-primary-dark); color: #fff; font-size: 11px; font-weight: 600; }
-    .week-day-body { display: flex; flex-direction: column; gap: 5px; padding-top: 6px; border-top: 1px solid #EDEBE6; }
-    /* 純文字，不加任何底色或色塊：已預約的時間用一般文字色、粗一點；
-       空閒的「可先詢問」用淺一點的文字色，兩者只靠文字本身區分。 */
-    .week-day-free { display: block; color: var(--color-text-muted); font-size: 12px; font-weight: 500; text-align: center; }
-    .week-day-time { display: block; color: var(--color-text); font-size: 11px; font-weight: 600; line-height: 1.45; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .week-calendar-fallback { grid-column: 1 / -1; margin: 0; color: var(--color-text-muted); font-size: 14px; }
+    /* 第七批：月曆格子拿掉，改回 7 天純文字列表，一天一行。
+       日期在左、時間在右，同一天多段寫在同一行、用頓號隔開，
+       太長自動換行、不截斷；不標示今天，沒有任何特殊底色或邊框。 */
+    .availability-list { list-style: none; margin: 4px 0 0; padding: 0; }
+    .availability-row { display: flex; gap: 12px; align-items: baseline; padding: 10px 2px; border-bottom: 1px solid #EDEBE6; font-size: 15px; line-height: 1.7; }
+    .availability-row:last-child { border-bottom: 0; }
+    .availability-date { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .availability-time { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .availability-row.is-free .availability-time { color: var(--color-text-muted); }
+    .availability-updated { margin: 12px 0 0; color: var(--color-text-muted); font-size: 12px; }
+    .availability-fallback { color: var(--color-text-muted); font-size: 14px; }

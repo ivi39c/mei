@@ -37,23 +37,11 @@
   .info-item ul { margin-top: 5px; }
 
   .availability-shell { padding: 10px; }
-  .availability-shell h3 { font-size: 15px; }
-  .calendar-note { font-size: 12px; line-height: 1.6; }
-  /* 第六批再簡化：手機迷你月曆底色也統一，時間不加色塊。
-     一排 7 天、兩排看完 14 天，格子小、字不小於 10px，
-     已預約時間拆成兩行（開始一行、「~結束」一行），半點也放得下。
-     時間是純文字，底色和「可先詢問」一樣都沒有色塊。 */
-  .week-calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
-  .week-day { display: flex; flex-direction: column; gap: 3px; min-height: 0; padding: 6px 1px 5px; position: relative; align-items: center; text-align: center; }
-  .week-day-head { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 0; }
-  .week-day-weekday { font-size: 10px; white-space: nowrap; }
-  .week-day-date { font-size: 13px; white-space: nowrap; }
-  /* 迷你格子窄，「今天」標籤不浮動，改成跟在日期下面一行，字 9px，避免蓋住日期。 */
-  .week-day-today { position: static; padding: 0 4px; font-size: 9px; }
-  .week-day.is-today .week-day-head { padding-right: 0; }
-  .week-day-body { gap: 3px; width: 100%; padding-top: 4px; }
-  .week-day-free { font-size: 10px; }
-  .week-day-time { display: block; font-size: clamp(9px, 2.6vw, 10px); white-space: nowrap; letter-spacing: -.02em; }
+  /* 第七批：手機也改回 7 天純文字列表，一天一行，字 14px，
+     同一天多段寫在同一行、用頓號隔開，太長自動換行、不截斷。 */
+  .availability-list { margin-top: 2px; }
+  .availability-row { gap: 10px; padding: 9px 2px; font-size: 14px; }
+  .availability-updated { font-size: 11px; }
 
   .booking-layout { gap: 20px; }
   .booking-form { gap: 14px; }
