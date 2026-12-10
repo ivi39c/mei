@@ -1,7 +1,7 @@
 // 預約模組：管理時間選項、費用試算、預約文字與剪貼簿。
 // 修訂版（2026-12-10）：
 // 1. 防衝突：載入 availability.json，擋掉已知忙碌時段的重疊開始時間。
-// 2. 流程：表單不問稱呼與聯絡方式，客人複製預約資訊後到 LINE 或 Threads 傳給小梅，複製成功後自動開啟 LINE。
+// 2. 流程：表單不問稱呼與聯絡方式，客人複製預約資訊後自己選擇貼到 LINE 或 Threads 傳給小梅，複製成功後只顯示「已複製」，不自動開啟 LINE。
 // 3. 報價：線下一律以 $450／小時中間價試算（線下 $300～600／小時，實際費用以討論後小梅確認為準），預估區即時顯示訂金 50% 與尾款 50%。
 const LINE_OA_URL = "https://lin.ee/ZFw2hE7";
 const $ = (id) => document.getElementById(id);
@@ -316,10 +316,9 @@ async function copyBookingMessage() {
   const originalText = copyButton.textContent;
   const done = (ok) => {
     if (ok) {
-      copyButton.textContent = "已複製，正在開啟 LINE…";
+      copyButton.textContent = "已複製";
       window.setTimeout(() => { copyButton.textContent = originalText; }, 2500);
-      // 複製成功後自動開啟 LINE，讓客人直接貼上傳送，不用自己再找連結。
-      window.setTimeout(() => window.open(LINE_OA_URL, "_blank", "noopener"), 300);
+      // 複製成功後不自動開啟 LINE，客人自己選擇貼到 LINE 或 Threads。
     } else {
       window.prompt("目前無法自動複製，請手動複製以下內容：", message);
     }
