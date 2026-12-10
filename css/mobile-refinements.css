@@ -39,7 +39,14 @@
   .availability-shell { padding: 10px; }
   .availability-shell h3 { font-size: 15px; }
   .calendar-note { font-size: 12px; line-height: 1.6; }
-  .availability-list { font-size: 13px; line-height: 1.8; }
+  /* 第四批：手機周曆改成直向卡片堆疊，不擠成 7 欄。14 天全部看得到，
+     不用左右滑，每張卡片是「日期＋狀態」一排，字夠大、點按區域夠寬。 */
+  .week-calendar { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+  .week-day { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 0; padding: 12px 14px; }
+  .week-day-head { flex-direction: column; gap: 0; }
+  .week-day-date { font-size: 16px; }
+  .week-day-free, .week-day-busy { font-size: 14px; }
+  .week-day-hint { text-align: left; }
 
   .booking-layout { gap: 20px; }
   .booking-form { gap: 14px; }
