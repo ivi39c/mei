@@ -108,6 +108,7 @@
         <div class="calendar-shell">
           <div class="calendar-head"><h3>小梅的預約日曆</h3><div class="calendar-tabs"><button type="button" id="weekTab">週檢視</button><button type="button" id="monthTab" class="active">月檢視</button></div></div>
           <p class="calendar-note">日曆標示「忙碌」代表已有安排；送出預約需求後，請等待小梅確認。</p>
+          <p class="calendar-note">表單會先擋掉已知的忙碌時段，但空白時段仍需由小梅確認後才算預約成功。</p>
           <!-- 沿用原始 Google Calendar ID、時區與嵌入參數 -->
           <iframe class="calendar-frame" id="googleCalendar" title="出租小梅近期預約日曆" src="https://calendar.google.com/calendar/embed?src=tz85595369193%40gmail.com&ctz=Asia%2FTaipei&mode=MONTH&showTitle=0&showPrint=0&showCalendars=0&showTabs=0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
@@ -120,6 +121,10 @@
         <div class="booking-layout">
           <form class="booking-form" id="bookingForm">
             <div class="field"><label for="serviceType">服務類型</label><select id="serviceType"><option value="onsite">線下陪伴</option><option value="voice">語音陪聊</option><option value="text">文字陪聊</option></select></div>
+            <div class="field" id="tierField"><label for="tierSelect">服務級距（線下）</label><select id="tierSelect"><option value="basic">基本陪伴 $300／小時</option><option value="standard">一般協助 $450／小時</option><option value="complex">高複雜度 $600／小時</option></select><div class="field-hint">一般協助實際為 $400～500／小時，這裡以 $450 試算；最終報價由小梅確認。半日 6 小時 $1,800 起、全天 8 小時 $2,400 起。</div></div>
+            <div class="field"><label for="nameInput">稱呼 *</label><input id="nameInput" type="text" placeholder="例如：小陳" autocomplete="name"></div>
+            <div class="field"><label for="lineIdInput">LINE ID</label><input id="lineIdInput" type="text" placeholder="例如：mei123" autocomplete="username"></div>
+            <div class="field"><label for="phoneInput">電話</label><input id="phoneInput" type="tel" placeholder="例如：0912-345-678" autocomplete="tel"><div class="field-hint">LINE ID 或電話至少填一種，方便小梅聯繫你確認時段與報價。</div></div>
             <div class="field"><label for="taskInput">想委託的內容</label><textarea id="taskInput" rows="1" placeholder="例如：陪同看診、吃飯聊天、逛街購物，或其他安排"></textarea></div>
             <div class="field appointment-field">
               <div class="appointment-main-label">預約日期與時間</div>
@@ -134,22 +139,25 @@
                 </div>
               </div>
               <div class="field-hint" id="timeInputHint">可預約時間以半小時為間隔，僅提供整點與半點。</div>
+              <div class="field-hint form-warning" id="conflictWarning" role="alert" hidden></div>
             </div>
             <div class="field"><label for="locationInput">地點</label><input id="locationInput" type="text" placeholder="例如：台中西區、綠美圖附近"><div class="field-hint">初步詢問提供區域或公共場所名稱即可。</div></div>
             <div class="field"><label for="hoursInput">預約時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"></div>
             <div class="field" id="fareField"><label for="fareInput">交通費</label><div class="fare-input-wrap"><span>NT$</span><input id="fareInput" type="number" min="0" step="10" value="100" inputmode="numeric"><span>元</span></div><div class="field-hint">預設 $100，可依實際交通需求調整。</div></div>
             <div class="field"><label for="extraInput">其他需求（選填）</label><textarea id="extraInput" rows="1" placeholder="例如：是否有跨地點安排、需要事前準備的事項"></textarea></div>
+            <div class="form-error" id="formError" role="alert" hidden></div>
           </form>
           <aside class="estimate" aria-live="polite">
             <h3>費用預估</h3>
             <div class="estimate-row"><span>服務費</span><span id="serviceEstimate">待填寫</span></div>
             <div class="estimate-row"><span>交通費</span><span id="fareEstimate">另行確認</span></div>
             <div class="estimate-row"><span>服務費小計（未含交通）</span><span id="totalEstimate">待填寫</span></div>
-            <div class="estimate-row"><span>訂金與尾款</span><span id="depositEstimate">報價確認後計算</span></div>
+            <div class="estimate-row"><span>訂金 50%</span><span id="depositEstimate">待填寫</span></div>
+            <div class="estimate-row"><span>尾款 50%</span><span id="balanceEstimate">待填寫</span></div>
             <div class="estimate-total"><span>預估金額</span><strong id="totalLarge">$ —</strong></div>
-            <p class="estimate-note" id="estimateNote">線下先以基本陪伴 $300／小時估算。一般協助為 $400～500／小時，高複雜度為 $600／小時。交通費另行確認，最終報價確認後再計算訂金。</p>
+            <p class="estimate-note" id="estimateNote">線下依級距試算：基本陪伴 $300／小時、一般協助 $450／小時（實際 $400～500）、高複雜度 $600／小時。訂金為預估總額 50%。</p>
             <div class="estimate-actions">
-              <button class="button button-primary" type="button" id="copyBooking">複製預約資訊</button>
+              <button class="button button-primary" type="button" id="copyBooking">複製預約資訊並前往 LINE</button>
               <a class="button button-secondary" id="lineBooking" href="https://lin.ee/ZFw2hE7" target="_blank" rel="noopener noreferrer">LINE 詢問預約</a>
             </div>
           </aside>

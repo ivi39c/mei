@@ -1,9 +1,67 @@
 // 預約模組：管理時間選項、費用試算、預約文字與剪貼簿。
+// 修訂版（2026-12-10）：
+// 1. 防衝突：載入 availability.json，擋掉已知忙碌時段的重疊開始時間。
+// 2. 流程：新增稱呼與聯絡方式必填驗證，複製成功後自動開啟 LINE。
+// 3. 報價：線下依服務級距計價，預估區即時顯示訂金 50% 與尾款 50%。
 const LINE_OA_URL = "https://lin.ee/ZFw2hE7";
 const $ = (id) => document.getElementById(id);
 
+// 線下級距：一般協助實際為 $400～500／小時，這裡以 $450 作為試算中間值。
+const ONSITE_TIERS = {
+  basic: { rate: 300, label: "基本陪伴" },
+  standard: { rate: 450, label: "一般協助" },
+  complex: { rate: 600, label: "高複雜度" },
+};
+
 function formatMoney(value) {
   return "$" + Math.round(value).toLocaleString("zh-TW");
+}
+
+function parseMinutes(time) {
+  const [hour, minute] = time.split(":").map(Number);
+  return hour * 60 + minute;
+}
+
+// ---- 忙碌時段（availability.json）----
+let busyByDate = new Map();
+
+async function loadAvailability() {
+  try {
+    const response = await fetch("availability.json", { cache: "no-store" });
+    if (!response.ok) return;
+    const data = await response.json();
+    busyByDate = new Map();
+    for (const item of data.busy || []) {
+      if (!item.date || !item.start || !item.end) continue;
+      const list = busyByDate.get(item.date) || [];
+      list.push({
+        start: parseMinutes(item.start),
+        end: parseMinutes(item.end),
+        title: item.title || "已有安排",
+      });
+      busyByDate.set(item.date, list);
+    }
+  } catch (error) {
+    // 讀不到 availability.json 時不擋住整個表單，改以頁面上的日曆為準。
+    busyByDate = new Map();
+  }
+}
+
+// 判斷 [開始, 開始＋時數) 是否與任一忙碌時段重疊。
+function findConflict(dateValue, startMinutes, durationMinutes) {
+  const busy = busyByDate.get(dateValue) || [];
+  const endMinutes = startMinutes + durationMinutes;
+  for (const item of busy) {
+    if (startMinutes < item.end && endMinutes > item.start) return item;
+  }
+  return null;
+}
+
+// 尚未填時數時，先以 1 小時估算重疊範圍來擋開始時間。
+function getDurationMinutesForBlocking() {
+  const hours = Number.parseFloat($("hoursInput").value);
+  if (Number.isFinite(hours) && hours >= 0.5) return Math.round(hours * 60);
+  return 60;
 }
 
 // 初始化日期與時間欄位，時間選項固定為每小時的 00 與 30 分。
@@ -29,7 +87,7 @@ function initAppointmentPicker() {
     }
   }
 
-  // 若選擇今天，只停用當下已經過去的時段。
+  // 若選擇今天，只停用當下已經過去的時段；同時擋掉與忙碌時段重疊的時段。
   function refreshAvailableTimes() {
     const selectedDate = dateInput.value;
 
@@ -41,6 +99,7 @@ function initAppointmentPicker() {
       Array.from(timeSelect.options).forEach((option) => {
         if (option.value) option.disabled = true;
       });
+      updateConflictWarning();
       return;
     }
 
@@ -50,20 +109,61 @@ function initAppointmentPicker() {
     // 使用完整的本地日期時間比較，保留下一個尚未開始的半小時時段。
     const selectedIsToday = selectedDate === localDate;
     const now = new Date();
+    const durationMinutes = getDurationMinutesForBlocking();
 
     Array.from(timeSelect.options).forEach((option) => {
       if (!option.value) return;
       const optionDateTime = new Date(selectedDate + "T" + option.value + ":00");
-
-      // 只停用早於或等於現在的時段，避免多停用一個半小時時段。
-      option.disabled = selectedIsToday && optionDateTime <= now;
+      const isPast = selectedIsToday && optionDateTime <= now;
+      const isBusy = findConflict(selectedDate, parseMinutes(option.value), durationMinutes) !== null;
+      // 已過去或會與忙碌時段重疊的開始時間都不能選。
+      option.disabled = isPast || isBusy;
     });
 
     if (timeSelect.selectedOptions[0]?.disabled) timeSelect.value = "";
+    updateConflictWarning();
   }
 
   dateInput.addEventListener("change", refreshAvailableTimes);
+  $("hoursInput").addEventListener("input", refreshAvailableTimes);
+  $("hoursInput").addEventListener("change", refreshAvailableTimes);
   refreshAvailableTimes();
+  // 讓外部（載入 availability.json 後）可以重新整理時段。
+  initAppointmentPicker.refresh = refreshAvailableTimes;
+}
+
+// 選到的時段若因改時數而變成重疊，在欄位下方顯示中文警告。
+function updateConflictWarning() {
+  const warning = $("conflictWarning");
+  if (!warning) return;
+  const dateValue = $("dateInput").value;
+  const timeValue = $("startTimeInput").value;
+  if (!dateValue || !timeValue) {
+    warning.hidden = true;
+    warning.textContent = "";
+    return;
+  }
+  const conflict = findConflict(dateValue, parseMinutes(timeValue), getDurationMinutesForBlocking());
+  if (conflict) {
+    const startHour = String(Math.floor(conflict.start / 60)).padStart(2, "0");
+    const startMinute = String(conflict.start % 60).padStart(2, "0");
+    const endHour = String(Math.floor(conflict.end / 60)).padStart(2, "0");
+    const endMinute = String(conflict.end % 60).padStart(2, "0");
+    warning.textContent =
+      "這個時段已有安排（" + startHour + ":" + startMinute + "～" + endHour + ":" + endMinute +
+      " " + conflict.title + "），請換一個開始時間或縮短時數。";
+    warning.hidden = false;
+  } else {
+    warning.hidden = true;
+    warning.textContent = "";
+  }
+}
+
+// ---- 計價 ----
+function getTier() {
+  const tierSelect = $("tierSelect");
+  const tierKey = tierSelect ? tierSelect.value : "basic";
+  return ONSITE_TIERS[tierKey] || ONSITE_TIERS.basic;
 }
 
 // 依服務類型與時數計算服務費及交通費。
@@ -71,7 +171,10 @@ function getEstimate() {
   const serviceType = $("serviceType").value;
   const hours = Number.parseFloat($("hoursInput").value);
   const fare = serviceType === "onsite" ? Math.max(0, Number.parseFloat($("fareInput").value) || 0) : 0;
-  const rate = serviceType === "onsite" ? 300 : serviceType === "voice" ? 200 : 150;
+  const tier = getTier();
+  // 線下依級距計價；線上固定費率。
+  const rate = serviceType === "onsite" ? tier.rate
+    : serviceType === "voice" ? 200 : 150;
   const maxHours = serviceType === "onsite" ? 10 : 24;
 
   // 前端同時檢查最小時數、最大時數與半小時倍數，避免只依賴 HTML step 屬性。
@@ -79,7 +182,10 @@ function getEstimate() {
   const isValidHours = Number.isFinite(hours) && hours >= 0.5 && hours <= maxHours && isHalfHourIncrement;
   const serviceFee = isValidHours ? Math.round(hours * rate) : null;
   const total = serviceFee === null ? null : serviceFee + (serviceType === "onsite" ? fare : 0);
-  return { serviceType, hours, fare, serviceFee, total };
+  // 訂金 50%、尾款 50%，以預估總額計算。
+  const deposit = total === null ? null : Math.round(total * 0.5);
+  const balance = total === null || deposit === null ? null : total - deposit;
+  return { serviceType, tier, rate, hours, fare, serviceFee, total, deposit, balance };
 }
 
 function updateEstimate() {
@@ -89,6 +195,8 @@ function updateEstimate() {
 
   // 線下服務單日上限 10 小時，線上陪聊依原規格最多 24 小時。
   hoursInput.max = onsite ? "10" : "24";
+  const tierField = $("tierField");
+  if (tierField) tierField.hidden = !onsite;
   $("fareField").hidden = !onsite;
   $("locationInput").closest(".field").hidden = !onsite;
   $("locationInput").placeholder = onsite ? "例如：台中西區、台中車站附近；暫時不需填完整地址" : "線上";
@@ -97,25 +205,82 @@ function updateEstimate() {
   $("fareEstimate").textContent = onsite ? formatMoney(estimate.fare) : "不適用";
   $("serviceEstimate").textContent = estimate.serviceFee === null ? "請填寫 0.5 小時以上，以半小時為單位" : formatMoney(estimate.serviceFee);
   $("totalEstimate").textContent = estimate.serviceFee === null ? "待填寫" : formatMoney(estimate.serviceFee);
-  $("depositEstimate").textContent = "最終報價確認後計算";
+  $("depositEstimate").textContent = estimate.deposit === null ? "待填寫" : formatMoney(estimate.deposit);
+  const balanceEl = $("balanceEstimate");
+  if (balanceEl) balanceEl.textContent = estimate.balance === null ? "待填寫" : formatMoney(estimate.balance);
   $("totalLarge").textContent = estimate.total === null ? "$ —" : formatMoney(estimate.total);
 
   $("estimateNote").textContent = onsite
-    ? "線下先以基本陪伴 $300／小時估算。一般協助為 $400～500／小時，高複雜度為 $600／小時。交通費預設 $100，可依實際安排調整。"
-    : (type === "voice" ? "語音陪聊 $200／小時。" : "文字陪聊 $150／小時。") + "線上服務不計交通費，最終時段與費用仍需雙方確認。";
+    ? "線下依級距試算：" + estimate.tier.label + " $" + estimate.rate + "／小時" +
+      "（一般協助實際 $400～500／小時，以 $450 試算）。" +
+      "半日 6 小時 $1,800 起、全天 8 小時 $2,400 起，實際依級距確認；" +
+      "訂金為預估總額 50%，尾款於服務結束後支付。交通費預設 $100，可依實際安排調整。"
+    : (type === "voice" ? "語音陪聊 $200／小時。" : "文字陪聊 $150／小時。") + "線上服務不計交通費，訂金為預估總額 50%，最終時段與費用仍需雙方確認。";
+}
+
+// ---- 驗證 ----
+function validateBooking() {
+  const errors = [];
+  const estimate = getEstimate();
+  const isOnsite = estimate.serviceType === "onsite";
+
+  const name = $("nameInput").value.trim();
+  if (!name) errors.push({ field: "nameInput", message: "請填寫稱呼。" });
+
+  const lineId = $("lineIdInput").value.trim();
+  const phone = $("phoneInput").value.trim();
+  if (!lineId && !phone) {
+    errors.push({ field: "lineIdInput", message: "LINE ID 或電話至少填一種，方便小梅聯繫你確認時段與報價。" });
+  }
+
+  if (!$("taskInput").value.trim()) errors.push({ field: "taskInput", message: "請填寫想委託的內容。" });
+  if (!$("dateInput").value) errors.push({ field: "dateInput", message: "請選擇預約日期。" });
+  if (!$("startTimeInput").value) errors.push({ field: "startTimeInput", message: "請選擇開始時間。" });
+  if (estimate.serviceFee === null) errors.push({ field: "hoursInput", message: "請填寫有效的預約時數（0.5 小時以上，以半小時為單位）。" });
+  if (isOnsite && !$("locationInput").value.trim()) {
+    errors.push({ field: "locationInput", message: "線下服務請填寫地點（區域或公共場所名稱即可）。" });
+  }
+
+  // 防衝突：選到的時段不得與忙碌時段重疊。
+  const dateValue = $("dateInput").value;
+  const timeValue = $("startTimeInput").value;
+  if (dateValue && timeValue && estimate.serviceFee !== null) {
+    const conflict = findConflict(dateValue, parseMinutes(timeValue), Math.round(estimate.hours * 60));
+    if (conflict) {
+      errors.push({ field: "startTimeInput", message: "這個時段已有安排，請換一個開始時間或縮短時數。" });
+    }
+  }
+
+  return { ok: errors.length === 0, errors, estimate };
+}
+
+function showFormErrors(errors) {
+  const errorBox = $("formError");
+  if (!errorBox) return;
+  if (!errors.length) {
+    errorBox.hidden = true;
+    errorBox.textContent = "";
+    return;
+  }
+  errorBox.textContent = "請先補齊以下資訊：" + errors.map((e) => e.message).join(" ");
+  errorBox.hidden = false;
+  const firstField = $(errors[0].field);
+  if (firstField) firstField.focus();
 }
 
 // 將表單資料整理成可直接貼給 LINE 的預約訊息。
+// 注意：呼叫前已先通過 validateBooking，所以這裡只會收到已填完整的資料。
 function buildBookingMessage() {
   const estimate = getEstimate();
   const isOnsite = estimate.serviceType === "onsite";
+  const tierLabel = isOnsite ? "（" + estimate.tier.label + " $" + estimate.rate + "／小時）" : "";
   const serviceLabel = isOnsite ? "線下陪伴" : estimate.serviceType === "voice" ? "語音陪聊" : "文字陪聊";
   const dateValue = $("dateInput").value;
   const timeValue = $("startTimeInput").value;
-  const hours = Number.isFinite(estimate.hours) && estimate.hours > 0 ? estimate.hours : null;
+  const hours = estimate.hours;
 
   // 以本地年月日建立日期物件，避免 UTC 時區造成星期顯示偏移。
-  let dateText = "尚未指定";
+  let dateText = "";
   if (dateValue) {
     const [year, month, day] = dateValue.split("-").map(Number);
     const localDate = new Date(year, month - 1, day);
@@ -124,8 +289,8 @@ function buildBookingMessage() {
   }
 
   // 跨越午夜時明確標示隔日，避免結束時間看起來早於開始時間。
-  let timeText = timeValue || "尚未指定";
-  if (timeValue && hours !== null) {
+  let timeText = timeValue;
+  if (timeValue && Number.isFinite(hours)) {
     const [startHour, startMinute] = timeValue.split(":").map(Number);
     const endMinutes = startHour * 60 + startMinute + Math.round(hours * 60);
     const endDayOffset = Math.floor(endMinutes / (24 * 60));
@@ -136,40 +301,72 @@ function buildBookingMessage() {
     timeText = formatTime(startHour, startMinute) + "～" + endLabel;
   }
 
-  const durationText = hours === null ? "" : "（" + hours + " 小時）";
+  const name = $("nameInput").value.trim();
+  const lineId = $("lineIdInput").value.trim();
+  const phone = $("phoneInput").value.trim();
+  const contact = [lineId ? "LINE ID：" + lineId : null, phone ? "電話：" + phone : null].filter(Boolean).join("，");
+
   const lines = [
     "出租小梅｜預約詢問", "",
-    "委託任務：" + ($("taskInput").value.trim() || "尚未填寫"),
-    "委託時間：" + dateText + " " + timeText + durationText
+    "稱呼：" + name,
+    "聯絡方式：" + contact,
+    "委託任務：" + $("taskInput").value.trim(),
+    "委託時間：" + dateText + " " + timeText + "（" + hours + " 小時）",
   ];
 
   // 僅在線下預約訊息中列出地點與交通費。
-  if (isOnsite) lines.push("委託地點：" + ($("locationInput").value.trim() || "尚未填寫"));
+  if (isOnsite) lines.push("委託地點：" + $("locationInput").value.trim());
   const extraDetails = $("extraInput").value.trim();
   if (extraDetails) lines.push("其他需求：" + extraDetails);
   lines.push("", "費用試算：");
-
-  if (estimate.serviceFee === null) {
-    lines.push(serviceLabel + "：待填寫有效服務時數", "預估總額：待確認");
-  } else {
-    lines.push(serviceLabel + "：" + formatMoney(estimate.serviceFee));
-    if (isOnsite) {
-      lines.push("交通費：" + formatMoney(estimate.fare), "預估總額：" + formatMoney(estimate.total));
-    } else {
-      lines.push("預估總額：" + formatMoney(estimate.serviceFee));
-    }
+  lines.push(serviceLabel + tierLabel + "：" + formatMoney(estimate.serviceFee));
+  if (isOnsite) {
+    lines.push("交通費：" + formatMoney(estimate.fare));
   }
+  lines.push("預估總額：" + formatMoney(estimate.total));
+  lines.push("訂金 50%：" + formatMoney(estimate.deposit) + "，尾款 50%：" + formatMoney(estimate.balance));
+  lines.push("（最終報價與時段以小梅確認為準）");
   return lines.join("\n");
 }
 
 async function copyBookingMessage() {
+  // 先驗證，失敗時只顯示中文提示，不產生、不複製不完整的訊息。
+  const validation = validateBooking();
+  showFormErrors(validation.errors);
+  if (!validation.ok) return;
+
   const message = buildBookingMessage();
+  const copyButton = $("copyBooking");
+  const originalText = copyButton.textContent;
+  const done = (ok) => {
+    if (ok) {
+      copyButton.textContent = "已複製，正在開啟 LINE…";
+      window.setTimeout(() => { copyButton.textContent = originalText; }, 2500);
+      // 複製成功後自動開啟 LINE，讓客人直接貼上傳送，不用自己再找連結。
+      window.setTimeout(() => window.open(LINE_OA_URL, "_blank", "noopener"), 300);
+    } else {
+      window.prompt("目前無法自動複製，請手動複製以下內容：", message);
+    }
+  };
+
   try {
     await navigator.clipboard.writeText(message);
-    $("copyBooking").textContent = "已複製預約資訊";
-    window.setTimeout(() => { $("copyBooking").textContent = "複製預約資訊"; }, 1800);
+    done(true);
   } catch (error) {
-    window.prompt("目前無法自動複製，請手動複製以下內容：", message);
+    // 剪貼簿 API 不可用時，改用舊式複製；再失敗才提示手動複製。
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = message;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      done(ok);
+    } catch (fallbackError) {
+      done(false);
+    }
   }
 }
 
@@ -180,9 +377,14 @@ export function initBooking() {
   if (!form || !copyButton || !lineButton) return;
 
   initAppointmentPicker();
-  form.addEventListener("input", updateEstimate);
-  form.addEventListener("change", updateEstimate);
+  form.addEventListener("input", () => { updateEstimate(); updateConflictWarning(); });
+  form.addEventListener("change", () => { updateEstimate(); updateConflictWarning(); });
   copyButton.addEventListener("click", copyBookingMessage);
   lineButton.href = LINE_OA_URL;
   updateEstimate();
+
+  // 忙碌時段載入後，重新整理可選時間（例如把已滿時段反灰）。
+  loadAvailability().then(() => {
+    if (initAppointmentPicker.refresh) initAppointmentPicker.refresh();
+  });
 }
