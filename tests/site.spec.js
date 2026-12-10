@@ -1,4 +1,8 @@
-// 網站回歸測試：涵蓋響應式版面、預約試算、日期時間、計價彈窗與日曆切換。
+// 網站回歸測試：涵蓋響應式版面、預約試算、日期時間、計價彈窗與 7 天時段列表。
+// 2026-12-10 更新：線下預估改 $450／小時中間價、線上上限改 8 小時、
+// 線下必填地點、Google Calendar iframe 已移除、時段改讀 availability.json
+// 渲染 7 天純文字列表。
+// 2026-12-10 更新：複製訊息改親切版，開頭問候、費用一行一項、結尾再討論。
 const { test, expect } = require("@playwright/test");
 
 const viewports = [320, 360, 375, 390, 430, 768, 1024, 1440];
@@ -20,6 +24,16 @@ test("各種螢幕寬度均不應出現水平溢出或欄位重疊", async ({ pa
   for (const width of viewports) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    // 關鍵：domcontentloaded 時 WebKit 可能還沒套用最後載入的 booking-fields.css，
+    // 此時 grid 還是未套用樣式的 block、日期欄位是瀏覽器預設的 1px padding／content-box，
+    // 量到的版面是錯的（2026-12-10 實測：load 完成後 WebKit 與 Chromium
+    // 都是 padding 0px／border-box／並排，完全一致）。所以先等到 grid
+    // 真正算出 display:grid 再量，不要在樣式還沒套用時就斷言。
+    await page.waitForFunction(() => {
+      const grid = document.querySelector(".booking-date-time-grid");
+      return grid && getComputedStyle(grid).display === "grid";
+    });
 
     const layout = await page.evaluate(() => {
       const grid = document.querySelector(".booking-date-time-grid");
@@ -84,14 +98,17 @@ test("預約時數、費用試算與線上欄位顯示正確", async ({ page }) 
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
   await page.locator("#hoursInput").fill("2");
-  await expect(page.locator("#serviceEstimate")).toHaveText("$600");
+  // 線下預估一律 $450／小時中間價（2026-12-10 使用者決定）：
+  // 2 小時服務費 $900，交通費 $100，總額 $1,000（千分位逗號）。
+  await expect(page.locator("#serviceEstimate")).toHaveText("$900");
   await expect(page.locator("#fareEstimate")).toHaveText("$100");
-  await expect(page.locator("#totalLarge")).toHaveText("$700");
+  await expect(page.locator("#totalLarge")).toHaveText("$1,000");
 
   await page.locator("#serviceType").selectOption("voice");
   await expect(page.locator("#fareField")).toBeHidden();
   await expect(page.locator("#locationInput").locator("..")).toBeHidden();
-  await expect(page.locator("#hoursInput")).toHaveAttribute("max", "24");
+  // 線上服務時數上限改為 8 小時（2026-12-10 第二批修復）。
+  await expect(page.locator("#hoursInput")).toHaveAttribute("max", "8");
   await page.locator("#hoursInput").fill("2");
   await expect(page.locator("#serviceEstimate")).toHaveText("$400");
   await expect(page.locator("#totalLarge")).toHaveText("$400");
@@ -124,14 +141,50 @@ test("複製預約訊息會保留其他需求並正確處理跨午夜", async ({
   await page.locator("#dateInput").fill("2035-04-02");
   await page.locator("#startTimeInput").selectOption("23:00");
   await page.locator("#hoursInput").fill("2");
+  // 線下服務必填地點（第一批修復引入），沒填地點驗證失敗、什麼都複製不到。
+  await page.locator("#locationInput").fill("台中西區");
   await page.locator("#taskInput").fill("陪同吃飯");
   await page.locator("#extraInput").fill("希望安排安靜的餐廳");
   await page.locator("#copyBooking").click();
 
   const copied = await page.evaluate(() => window.__copiedText);
+  // 親切版訊息格式（2026-12-10 使用者定稿）：開頭是打招呼，不是標題；
+  // 費用一行一項、金額放行尾；結尾兩句是再討論、再推薦。
+  expect(copied).toContain("哈啰小梅，我想預約你的服務～");
+  expect(copied).not.toContain("出租小梅｜預約詢問");
   expect(copied).toContain("其他需求：希望安排安靜的餐廳");
   expect(copied).toContain("23:00～隔日 01:00");
+  expect(copied).toContain("費用試算（線下 $450／小時中間價）：");
+  expect(copied).toContain("服務費 2 小時：$900");
   expect(copied).toContain("交通費：$100");
+  expect(copied).toContain("預估總額：$1,000");
+  expect(copied).toContain("訂金 50%：$500");
+  expect(copied).toContain("尾款 50%：$500");
+  expect(copied).not.toContain("訂金 50%：$500，尾款 50%：$500");
+  expect(copied).toContain("時間和費用我們再對一下，謝謝！");
+  expect(copied).toContain("這個時段如果已經約滿了，推薦我附近的時段也可以。");
+});
+
+test("線上複製訊息不寫中間價、服務費寫服務名稱加時數", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.locator("#serviceType").selectOption("voice");
+  await page.locator("#dateInput").fill("2035-04-02");
+  await page.locator("#startTimeInput").selectOption("14:00");
+  await page.locator("#hoursInput").fill("1");
+  await page.locator("#taskInput").fill("聊聊天");
+  await page.locator("#copyBooking").click();
+
+  const copied = await page.evaluate(() => window.__copiedText);
+  expect(copied).toContain("哈啰小梅，我想預約你的服務～");
+  expect(copied).toContain("費用試算：");
+  expect(copied).not.toContain("中間價");
+  expect(copied).toContain("語音陪聊 1 小時：$200");
+  expect(copied).toContain("預估總額：$200");
+  expect(copied).toContain("訂金 50%：$100");
+  expect(copied).toContain("尾款 50%：$100");
+  expect(copied).not.toContain("交通費");
+  expect(copied).toContain("時間和費用我們再對一下，謝謝！");
+  expect(copied).toContain("這個時段如果已經約滿了，推薦我附近的時段也可以。");
 });
 
 test("計價彈窗可開啟、關閉與使用 Escape", async ({ page }) => {
@@ -145,15 +198,36 @@ test("計價彈窗可開啟、關閉與使用 Escape", async ({ page }) => {
   await expect(dialog).not.toBeVisible();
 });
 
-test("Google Calendar 可切換週檢視與月檢視", async ({ page }) => {
+test("可預約時段顯示 7 天純文字列表且不再嵌入 Google Calendar", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  const frame = page.locator("#googleCalendar");
-  await page.locator("#weekTab").click();
-  await expect(frame).toHaveAttribute("src", /mode=WEEK/);
-  await expect(page.locator("#weekTab")).toHaveClass(/active/);
-  await page.locator("#monthTab").click();
-  await expect(frame).toHaveAttribute("src", /mode=MONTH/);
-  await expect(page.locator("#monthTab")).toHaveClass(/active/);
+
+  // 隱私：Google Calendar iframe 已於第二批修復移除，頁面上不應再出現。
+  await expect(page.locator("#googleCalendar")).toHaveCount(0);
+
+  // 7 天純文字列表：一天一行，忙碌日直接列出已預約時間，空閒日顯示「可先詢問」。
+  const rows = page.locator("#availabilityList .availability-row");
+  await expect(rows).toHaveCount(7);
+
+  let busyCount = 0;
+  let freeCount = 0;
+  for (let i = 0; i < 7; i += 1) {
+    const row = rows.nth(i);
+    await expect(row.locator(".availability-date")).toHaveText(/^\d{1,2}\/\d{1,2}（[日一二三四五六]）$/);
+    const timeText = await row.locator(".availability-time").innerText();
+    if (timeText === "可先詢問") {
+      freeCount += 1;
+    } else {
+      expect(timeText).toMatch(/^\d{2}:\d{2}-\d{2}:\d{2}(、\d{2}:\d{2}-\d{2}:\d{2})*$/);
+      busyCount += 1;
+    }
+  }
+  // 依目前 availability.json，7 天內應同時有忙碌日與空閒日。
+  expect(busyCount).toBeGreaterThan(0);
+  expect(freeCount).toBeGreaterThan(0);
+
+  // 副標說明列出的時間是「已有預約」，不是可預約時間。
+  await expect(page.locator("#availability")).toContainText("以下時間已有預約，其他時間可與小梅確認哦");
+  await expect(page.locator("#availabilityUpdated")).toHaveText(/^資料更新於 \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
 });
 
 test("主要表單欄位有對應標籤且頁面沒有 JavaScript 例外", async ({ page }) => {
@@ -164,6 +238,8 @@ test("主要表單欄位有對應標籤且頁面沒有 JavaScript 例外", async
   for (const id of ["serviceType", "taskInput", "dateInput", "startTimeInput", "locationInput", "hoursInput", "fareInput", "extraInput"]) {
     await expect(page.locator(`label[for="${id}"]`)).toHaveCount(1);
   }
-  await expect(page.locator("#googleCalendar")).toHaveAttribute("title", /.+/);
+  // Google Calendar iframe 已移除，改確認時段列表存在且沒有殘留的 iframe。
+  await expect(page.locator("#googleCalendar")).toHaveCount(0);
+  await expect(page.locator("#availabilityList .availability-row")).toHaveCount(7);
   expect(pageErrors).toEqual([]);
 });

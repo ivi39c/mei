@@ -295,8 +295,11 @@ function buildBookingMessage() {
     timeText = formatTime(startHour, startMinute) + "～" + endLabel;
   }
 
+  // 親切版預約訊息（2026-12-10 使用者定稿）：開頭是打招呼，不是標題；
+  // 費用一行一項、金額放行尾，說明收進標題；結尾兩句是再討論、再推薦，
+  // 不用「麻煩你」「確認好跟我說一聲」這種語氣。
   const lines = [
-    "出租小梅｜預約詢問", "",
+    "哈啰小梅，我想預約你的服務～", "",
     "委託任務：" + $("taskInput").value.trim(),
     "委託時間：" + dateText + " " + timeText + "（" + hours + " 小時）",
   ];
@@ -305,16 +308,18 @@ function buildBookingMessage() {
   if (isOnsite) lines.push("委託地點：" + $("locationInput").value.trim());
   const extraDetails = $("extraInput").value.trim();
   if (extraDetails) lines.push("其他需求：" + extraDetails);
-  lines.push("", "費用試算：");
+  lines.push("", isOnsite ? "費用試算（線下 $450／小時中間價）：" : "費用試算：");
+  // 線下寫「服務費 2 小時」，線上寫服務名稱加時數，例如「語音陪聊 1 小時」。
   lines.push(isOnsite
-    ? serviceLabel + "：預估以 $450／小時中間價試算，" + formatMoney(estimate.serviceFee)
-    : serviceLabel + "：" + formatMoney(estimate.serviceFee));
+    ? "服務費 " + hours + " 小時：" + formatMoney(estimate.serviceFee)
+    : serviceLabel + " " + hours + " 小時：" + formatMoney(estimate.serviceFee));
   if (isOnsite) {
     lines.push("交通費：" + formatMoney(estimate.fare));
   }
   lines.push("預估總額：" + formatMoney(estimate.total));
-  lines.push("訂金 50%：" + formatMoney(estimate.deposit) + "，尾款 50%：" + formatMoney(estimate.balance));
-  lines.push("（最終報價與時段以小梅確認為準）");
+  lines.push("訂金 50%：" + formatMoney(estimate.deposit));
+  lines.push("尾款 50%：" + formatMoney(estimate.balance));
+  lines.push("", "時間和費用我們再對一下，謝謝！", "這個時段如果已經約滿了，推薦我附近的時段也可以。");
   return lines.join("\n");
 }
 
