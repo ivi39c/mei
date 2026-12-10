@@ -1,12 +1,18 @@
-// 可預約時段模組（第四批修復）：不再嵌入 Google Calendar iframe，
-// 改讀 availability.json 的忙碌時段，渲染「接下來 14 天」周曆。
-// 隱私原則：忙碌時段只顯示時間＋「已有安排」，絕對不顯示行程內容。
-// 因此這裡刻意不讀 item.title，即使 JSON 裡不小心有 title 也會忽略，
+// 可預約時段模組（第六批修復，再簡化）：不再嵌入 Google Calendar iframe，
+// 改讀 availability.json 的忙碌時段，渲染「接下來 14 天」迷你月曆。
+// 顯示邏輯（使用者 2026-12-10 修正）：忙碌時段不再寫任何標籤，
+// 直接在當天列出已預約的時間，例如「15:30」／「~17:30」兩行，
+// 一整天其他時間都可以先詢問。沒有預約的日子顯示「可先詢問」。
+// 再簡化（使用者 2026-12-10）：所有日期格子底色統一（白），時間是純文字，
+// 不給時間加色塊、不給「可先詢問」加綠塊；「列出來的時間是已預約」的意思
+// 改由 index.html 上方的圖例一句話講清楚，不要靠底色或色塊區分。
+// 隱私原則：這裡刻意不讀 item.title，即使 JSON 裡不小心有 title 也會忽略，
 // 避免行程名稱從日曆一路漏到公開網站上。
 // 取捨：靜態站沒有後端，無法即時讀私人日曆；這份清單與預約表單
 // 共用同一個 availability.json，所以兩邊看到的忙碌時段一致。
 // 公開程式碼裡不再出現任何日曆帳號 email。
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+
 // 使用者習慣預先安排，周曆顯示今天起算 14 天（例如 12/10 到 12/23）。
 const DAYS_TO_SHOW = 14;
 
@@ -61,16 +67,19 @@ function buildDayCell(date, busy, isToday) {
     free.textContent = "可先詢問";
     body.appendChild(free);
   } else {
+    // 已預約的時間直接以純文字列出來，不寫任何標籤、不加色塊。
+    // 每段是一個 span.week-day-time，裡面用 <br> 拆成兩行：
+    // 第一行開始時間、第二行「~結束時間」，例如「15:30」／「~17:30」，
+    // 半點時間在迷你格子裡也放得下。同一天有多段就上下各列一個，
+    // 按開始時間排序，段與段之間靠 .week-day-body 的 gap 分開。
     for (const item of busy) {
-      const block = document.createElement("span");
-      block.className = "week-day-busy";
-      block.textContent = formatTime(item.start) + "～" + formatTime(item.end) + " 已有安排";
-      body.appendChild(block);
+      const slot = document.createElement("span");
+      slot.className = "week-day-time";
+      slot.textContent = formatTime(item.start);
+      slot.appendChild(document.createElement("br"));
+      slot.appendChild(document.createTextNode("~" + formatTime(item.end)));
+      body.appendChild(slot);
     }
-    const hint = document.createElement("span");
-    hint.className = "week-day-hint";
-    hint.textContent = "其餘時段可先詢問";
-    body.appendChild(hint);
   }
   cell.appendChild(body);
   return cell;
