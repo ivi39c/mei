@@ -174,6 +174,12 @@
       .calendar-head { align-items: flex-start; flex-direction: column; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
       .site-footer { padding-bottom: 110px; }
+      /* 第二批：關於區塊手機改單欄；錨點捲動留出固定底部預約列的高度，避免表單底部被遮住。 */
+      html { scroll-padding-bottom: 92px; }
+      .about-layout { grid-template-columns: 1fr; gap: 20px; }
+      .about-photo { min-height: 160px; }
+      .booking-layout { padding-bottom: 24px; }
+      .availability-list { line-height: 1.8; }
       .payment-info { min-width: 0; }
       .payment-options { flex-wrap: wrap; }
       .mobile-cta {
@@ -190,3 +196,14 @@
     /* 修訂版新增：衝突警告與表單錯誤提示，沿用原有配色。 */
     .form-warning { color: #9a4a1f; background: #fff0d5; border: 1px solid #f0c98a; border-radius: 3px; padding: 8px 10px; font-size: 13px; }
     .form-error { color: #8c2f2f; background: #fdecea; border: 1px solid #f0b4b4; border-radius: 3px; padding: 10px 12px; font-size: 14px; }
+    /* 第二批新增：關於小梅與可預約時段文字清單，沿用原有配色。 */
+    .about-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, .8fr); gap: 32px; align-items: start; }
+    .about-text p { margin: 0 0 12px; color: var(--color-text-muted); font-size: 15px; }
+    .about-text p:last-child { margin-bottom: 0; }
+    .about-photo { display: grid; place-items: center; min-height: 220px; padding: 20px; border: 1px dashed var(--color-border); border-radius: 12px; background: #fff; color: var(--color-text-muted); font-size: 14px; text-align: center; }
+    .about-photo small { display: block; margin-top: 6px; font-size: 12px; }
+    .availability-shell { padding: 18px; border: 1px solid var(--color-border); background: #fff; }
+    .availability-shell h3 { margin: 0 0 8px; font-size: 17px; }
+    .availability-list { margin: 0; padding-left: 20px; color: var(--color-text-muted); font-size: 14px; line-height: 1.9; }
+    .availability-list li { margin-bottom: 4px; }
+    .availability-list strong { color: var(--color-text); }

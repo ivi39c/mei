@@ -42,7 +42,7 @@ async function loadAvailability() {
       busyByDate.set(item.date, list);
     }
   } catch (error) {
-    // 讀不到 availability.json 時不擋住整個表單，改以頁面上的日曆為準。
+    // 讀不到 availability.json 時不擋住整個表單，改請客人用 LINE 詢問確認。
     busyByDate = new Map();
   }
 }
@@ -175,7 +175,7 @@ function getEstimate() {
   // 線下依級距計價；線上固定費率。
   const rate = serviceType === "onsite" ? tier.rate
     : serviceType === "voice" ? 200 : 150;
-  const maxHours = serviceType === "onsite" ? 10 : 24;
+  const maxHours = serviceType === "onsite" ? 10 : 8;
 
   // 前端同時檢查最小時數、最大時數與半小時倍數，避免只依賴 HTML step 屬性。
   const isHalfHourIncrement = Number.isFinite(hours) && Number.isInteger(hours * 2);
@@ -193,8 +193,8 @@ function updateEstimate() {
   const onsite = type === "onsite";
   const hoursInput = $("hoursInput");
 
-  // 線下服務單日上限 10 小時，線上陪聊依原規格最多 24 小時。
-  hoursInput.max = onsite ? "10" : "24";
+  // 線下服務單日上限 10 小時，線上陪聊最多 8 小時。
+  hoursInput.max = onsite ? "10" : "8";
   const tierField = $("tierField");
   if (tierField) tierField.hidden = !onsite;
   $("fareField").hidden = !onsite;
@@ -214,7 +214,7 @@ function updateEstimate() {
     ? "線下依級距試算：" + estimate.tier.label + " $" + estimate.rate + "／小時" +
       "（一般協助實際 $400～500／小時，以 $450 試算）。" +
       "半日 6 小時 $1,800 起、全天 8 小時 $2,400 起，實際依級距確認；" +
-      "訂金為預估總額 50%，尾款於服務結束後支付。交通費預設 $100，可依實際安排調整。"
+      "訂金為預估總額 50%，尾款於服務結束後支付。交通費只是預估，可改為 0 或依實際調整，另行確認。"
     : (type === "voice" ? "語音陪聊 $200／小時。" : "文字陪聊 $150／小時。") + "線上服務不計交通費，訂金為預估總額 50%，最終時段與費用仍需雙方確認。";
 }
 

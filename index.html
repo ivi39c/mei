@@ -6,6 +6,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="出租小梅，提供台中線下生活陪伴、就醫陪同、日常協助與線上聊天服務。">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:title" content="出租小梅｜生活陪伴與日常協助">
+  <meta property="og:description" content="出租小梅，提供台中線下生活陪伴、就醫陪同、日常協助與線上聊天服務。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivi39c.github.io/mei/">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="出租小梅">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="出租小梅｜生活陪伴與日常協助">
+  <meta name="twitter:description" content="出租小梅，提供台中線下生活陪伴、就醫陪同、日常協助與線上聊天服務。">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "出租小梅",
+    "description": "台中線下生活陪伴、就醫陪同、日常協助與線上聊天服務。",
+    "url": "https://ivi39c.github.io/mei/",
+    "areaServed": { "@type": "City", "name": "台中" },
+    "provider": {
+      "@type": "LocalBusiness",
+      "name": "出租小梅",
+      "areaServed": "台中",
+      "url": "https://ivi39c.github.io/mei/"
+    },
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "生活陪伴服務",
+      "itemListElement": [
+        { "@type": "Offer", "name": "線下陪伴", "priceCurrency": "TWD", "price": "300", "description": "線下生活陪伴，每小時 $300 起。" },
+        { "@type": "Offer", "name": "語音陪聊", "priceCurrency": "TWD", "price": "200", "description": "語音陪聊，每小時 $200。" },
+        { "@type": "Offer", "name": "文字陪聊", "priceCurrency": "TWD", "price": "150", "description": "文字陪聊，每小時 $150。" }
+      ]
+    },
+    "offers": { "@type": "Offer", "priceCurrency": "TWD", "price": "150", "description": "服務費 $150～$600／小時，依服務內容確認。" }
+  }
+  </script>
   <title>出租小梅｜生活陪伴與日常協助</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,6 +82,24 @@
           <article class="service-item"><h3>日常生活陪伴</h3><p>吃飯、喝咖啡、散步、逛街購物、看展覽，或找個人一起出門走走。</p></article>
           <article class="service-item"><h3>生活事務協助</h3><p>就醫陪同、辦理日常事項、行程協調，或需要有人在旁陪著完成的小事。</p></article>
           <article class="service-item"><h3>線上陪聊</h3><p>文字或語音聊天，分享近況、聊興趣，讓忙碌的一天多一點交流。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 關於小梅區塊先隱藏，之後提供照片與自我介紹後再把 hidden 拿掉即可顯示 -->
+    <section id="about" class="section-soft" hidden>
+      <div class="container">
+        <div class="section-heading"><div class="eyebrow">ABOUT</div><h2>你好，我是小梅。</h2></div>
+        <div class="about-layout">
+          <div class="about-text">
+            <p>我住在台中，喜歡把日常過得慢慢的、好好地。吃飯、喝咖啡、散步、逛逛、看展覽，或只是找個人一起把一件小事完成，都是我很享受的陪伴方式。</p>
+            <p>就醫陪同、辦理日常事項、行程協調這些需要耐心和細心的小事，我也很擅長。線上聊天也一樣，不用有什麼特別的話題，分享近況、聊聊興趣就好。</p>
+            <p>每次見面前，我都會先和你確認好時間、地點、內容和費用，讓你安心，也讓我安心。</p>
+          </div>
+          <div class="about-photo" aria-label="小梅的照片預留位置">
+            <!-- TODO: 小梅提供一張願意公開的照片與一句自我介紹，替換這裡 -->
+            <span>照片預留位置<br><small>請小梅提供一張願意公開的照片與一句自我介紹，替換這裡。</small></span>
+          </div>
         </div>
       </div>
     </section>
@@ -104,13 +158,12 @@
 
     <section id="availability" class="section-soft">
       <div class="container">
-        <div class="section-heading"><div class="eyebrow">AVAILABILITY</div><h2>近期可預約時段</h2><p>日曆供初步查看，空白時段仍需由小梅確認後才算預約成功。</p></div>
-        <div class="calendar-shell">
-          <div class="calendar-head"><h3>小梅的預約日曆</h3><div class="calendar-tabs"><button type="button" id="weekTab">週檢視</button><button type="button" id="monthTab" class="active">月檢視</button></div></div>
-          <p class="calendar-note">日曆標示「忙碌」代表已有安排；送出預約需求後，請等待小梅確認。</p>
-          <p class="calendar-note">表單會先擋掉已知的忙碌時段，但空白時段仍需由小梅確認後才算預約成功。</p>
-          <!-- 沿用原始 Google Calendar ID、時區與嵌入參數 -->
-          <iframe class="calendar-frame" id="googleCalendar" title="出租小梅近期預約日曆" src="https://calendar.google.com/calendar/embed?src=tz85595369193%40gmail.com&ctz=Asia%2FTaipei&mode=MONTH&showTitle=0&showPrint=0&showCalendars=0&showTabs=0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="section-heading"><div class="eyebrow">AVAILABILITY</div><h2>近期可預約時段</h2><p>以下根據目前已知的忙碌時段整理，完整時段仍需小梅確認後才算預約成功。</p></div>
+        <div class="availability-shell">
+          <h3>接下來 7 天</h3>
+          <p class="calendar-note">有標示「已有安排」的是已知忙碌時段，其餘時段可先詢問；送出預約需求後，請等待小梅確認。</p>
+          <ul class="availability-list" id="availabilityList" aria-live="polite"><li>正在載入可預約時段…</li></ul>
+          <p class="calendar-note" id="availabilityUpdated"></p>
         </div>
       </div>
     </section>
@@ -142,8 +195,8 @@
               <div class="field-hint form-warning" id="conflictWarning" role="alert" hidden></div>
             </div>
             <div class="field"><label for="locationInput">地點</label><input id="locationInput" type="text" placeholder="例如：台中西區、綠美圖附近"><div class="field-hint">初步詢問提供區域或公共場所名稱即可。</div></div>
-            <div class="field"><label for="hoursInput">預約時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"></div>
-            <div class="field" id="fareField"><label for="fareInput">交通費</label><div class="fare-input-wrap"><span>NT$</span><input id="fareInput" type="number" min="0" step="10" value="100" inputmode="numeric"><span>元</span></div><div class="field-hint">預設 $100，可依實際交通需求調整。</div></div>
+            <div class="field"><label for="hoursInput">預約時數</label><input id="hoursInput" type="number" min="0.5" max="10" step="0.5" placeholder="例如：2"><div class="field-hint">線下單日最多 10 小時，線上陪聊最多 8 小時，以半小時為單位。</div></div>
+            <div class="field" id="fareField"><label for="fareInput">交通費</label><div class="fare-input-wrap"><span>NT$</span><input id="fareInput" type="number" min="0" step="10" value="100" inputmode="numeric"><span>元</span></div><div class="field-hint">只是預估，可改為 0 或依實際交通需求調整，另行確認。</div></div>
             <div class="field"><label for="extraInput">其他需求（選填）</label><textarea id="extraInput" rows="1" placeholder="例如：是否有跨地點安排、需要事前準備的事項"></textarea></div>
             <div class="form-error" id="formError" role="alert" hidden></div>
           </form>
@@ -174,6 +227,8 @@
           <details><summary>可以搭乘委託人的汽車或機車嗎？</summary><p>基於雙方安全，線下服務不搭乘委託人的私人汽車或機車，交通方式會事前討論。</p></details>
           <details><summary>可以委託其他縣市或長時間行程嗎？</summary><p>可先提出需求，小梅會依地點、交通、行程強度與安全條件評估。單日原則上不超過 10 小時，長時間或高風險安排可能無法承接。</p></details>
           <details><summary>取消預約如何處理？</summary><p>預約開始前 24 小時內取消，訂金不予退還。其他取消或改期情況請盡早聯繫並個別確認。</p></details>
+          <details><summary>第一次預約的流程是怎樣？</summary><p>先在上方表單填寫服務類型、日期時間、地點和時數，複製預約資訊後到 LINE 傳給小梅。小梅會和你確認內容、時段和最終報價，收到總費用 50% 訂金後，預約才正式成立。</p></details>
+          <details><summary>見面時要注意什麼？</summary><p>線下服務以公開場所為原則，請提前確認見面地點、時間和費用。不搭乘委託人的私人汽車或機車，交通方式會事前討論。如有任何不舒服或想調整的地方，請直接和小梅說。</p></details>
         </div>
       </div>
     </section>

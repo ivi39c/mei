@@ -1,1 +1,1 @@
-{"busy":[{"date":"2026-12-10","end":"22:00","start":"19:00","title":"樂樂棒"},{"date":"2026-12-11","end":"22:00","start":"19:00","title":"上課"}],"note":"手動維護的忙碌時段清單。靜態網站沒有後端，無法即時讀取 Google Calendar 私人日曆，所以預約表單改讀這個檔案來擋掉已知忙碌時段。更新方式見 ~/workspace/mei-fix/README.md。","timezone":"Asia/Taipei","updated":"2026-12-10"}
+{"busy":[{"date":"2026-12-10","end":"22:00","start":"19:00","title":"樂樂棒"},{"date":"2026-12-11","end":"22:00","start":"19:00","title":"上課"}],"note":"手動維護的忙碌時段清單。預約表單與可預約時段清單都讀這個檔案來擋掉已知忙碌時段。更新後重新發佈網站即可。","timezone":"Asia/Taipei","updated":"2026-12-10"}
