@@ -36,11 +36,10 @@
   .info-item p, .info-item li { font-size: 13px; line-height: 1.7; }
   .info-item ul { margin-top: 5px; }
 
-  .calendar-shell { padding: 10px; }
-  .calendar-head { gap: 8px; margin-bottom: 8px; }
-  .calendar-head h3 { font-size: 15px; }
+  .availability-shell { padding: 10px; }
+  .availability-shell h3 { font-size: 15px; }
   .calendar-note { font-size: 12px; line-height: 1.6; }
-  .calendar-frame { height: 430px; }
+  .availability-list { font-size: 13px; line-height: 1.8; }
 
   .booking-layout { gap: 20px; }
   .booking-form { gap: 14px; }
