@@ -179,7 +179,6 @@
       .about-layout { grid-template-columns: 1fr; gap: 20px; }
       .about-photo { min-height: 160px; }
       .booking-layout { padding-bottom: 24px; }
-      .availability-list { line-height: 1.8; }
       .payment-info { min-width: 0; }
       .payment-options { flex-wrap: wrap; }
       .mobile-cta {
@@ -204,6 +203,18 @@
     .about-photo small { display: block; margin-top: 6px; font-size: 12px; }
     .availability-shell { padding: 18px; border: 1px solid var(--color-border); background: #fff; }
     .availability-shell h3 { margin: 0 0 8px; font-size: 17px; }
-    .availability-list { margin: 0; padding-left: 20px; color: var(--color-text-muted); font-size: 14px; line-height: 1.9; }
-    .availability-list li { margin-bottom: 4px; }
-    .availability-list strong { color: var(--color-text); }
+    /* 第四批：可預約時段改成周曆。桌機一排 7 天，14 天自動換行成兩排，
+       每格是一張小卡片；忙碌用柔和的灰褐色塊、可預約用鼠尾草綠，
+       狀態一眼分得清，但都不搶眼。忙碌只寫時間＋「已有安排」，不寫行程內容。 */
+    .week-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .week-day { display: flex; min-height: 138px; flex-direction: column; gap: 10px; padding: 12px 10px; border: 1px solid var(--color-border); border-radius: 12px; background: #fff; }
+    .week-day.is-today { border-color: var(--color-primary-dark); box-shadow: 0 0 0 1px var(--color-primary-dark); }
+    .week-day-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+    .week-day-weekday { color: var(--color-text-muted); font-size: 12px; }
+    .week-day-date { color: var(--color-text); font-size: 17px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .week-day-today { padding: 1px 7px; border-radius: 999px; background: var(--color-primary-dark); color: #fff; font-size: 11px; font-weight: 600; }
+    .week-day-body { display: flex; flex-direction: column; gap: 6px; }
+    .week-day-free { display: block; padding: 8px 6px; border-radius: 8px; background: #EAF3E2; color: var(--color-primary-dark); font-size: 13px; font-weight: 600; text-align: center; }
+    .week-day-busy { display: block; padding: 8px 6px; border: 1px solid #E3DED2; border-radius: 8px; background: #F3F1EC; color: #6E6A5E; font-size: 12px; font-weight: 600; line-height: 1.5; text-align: center; font-variant-numeric: tabular-nums; }
+    .week-day-hint { color: var(--color-text-muted); font-size: 11px; line-height: 1.5; text-align: center; }
+    .week-calendar-fallback { grid-column: 1 / -1; margin: 0; color: var(--color-text-muted); font-size: 14px; }

@@ -37,7 +37,6 @@ async function loadAvailability() {
       list.push({
         start: parseMinutes(item.start),
         end: parseMinutes(item.end),
-        title: item.title || "已有安排",
       });
       busyByDate.set(item.date, list);
     }
@@ -151,7 +150,7 @@ function updateConflictWarning() {
     const endMinute = String(conflict.end % 60).padStart(2, "0");
     warning.textContent =
       "這個時段已有安排（" + startHour + ":" + startMinute + "～" + endHour + ":" + endMinute +
-      " " + conflict.title + "），請換一個開始時間或縮短時數。";
+      "），請換一個開始時間或縮短時數。";
     warning.hidden = false;
   } else {
     warning.hidden = true;
