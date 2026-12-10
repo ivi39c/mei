@@ -149,8 +149,8 @@ function updateConflictWarning() {
     const endHour = String(Math.floor(conflict.end / 60)).padStart(2, "0");
     const endMinute = String(conflict.end % 60).padStart(2, "0");
     warning.textContent =
-      "這個時段已有安排（" + startHour + ":" + startMinute + "～" + endHour + ":" + endMinute +
-      "），請換一個開始時間或縮短時數。";
+      startHour + ":" + startMinute + "～" + endHour + ":" + endMinute +
+      " 已有預約，請換一個開始時間或縮短時數。";
     warning.hidden = false;
   } else {
     warning.hidden = true;
@@ -246,7 +246,9 @@ function validateBooking() {
   if (dateValue && timeValue && estimate.serviceFee !== null) {
     const conflict = findConflict(dateValue, parseMinutes(timeValue), Math.round(estimate.hours * 60));
     if (conflict) {
-      errors.push({ field: "startTimeInput", message: "這個時段已有安排，請換一個開始時間或縮短時數。" });
+      const conflictStart = String(Math.floor(conflict.start / 60)).padStart(2, "0") + ":" + String(conflict.start % 60).padStart(2, "0");
+      const conflictEnd = String(Math.floor(conflict.end / 60)).padStart(2, "0") + ":" + String(conflict.end % 60).padStart(2, "0");
+      errors.push({ field: "startTimeInput", message: conflictStart + "～" + conflictEnd + " 已有預約，請換一個開始時間或縮短時數。" });
     }
   }
 

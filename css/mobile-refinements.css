@@ -39,24 +39,21 @@
   .availability-shell { padding: 10px; }
   .availability-shell h3 { font-size: 15px; }
   .calendar-note { font-size: 12px; line-height: 1.6; }
-  /* 第五批：手機周曆改成緊湊兩欄，一個畫面看完 14 天。
-     使用者希望不用滑動、不用「本週／下週」切換，一眼看清兩週可預約時間，
-     所以 14 天維持全部渲染，只是手機改成兩欄 × 7 排，總高約 580px，
-     比單欄直向堆疊（約 1100px）短一半以上。桌面版一排 7 天不動。 */
-  .week-calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-  .week-day { display: flex; flex-direction: column; gap: 5px; min-height: 0; padding: 8px 8px 7px; position: relative; }
-  .week-day-head { flex-direction: row; flex-wrap: nowrap; align-items: baseline; gap: 4px; }
-  .week-day-weekday { font-size: 12px; white-space: nowrap; }
-  .week-day-date { font-size: 15px; white-space: nowrap; }
-  /* 「今天」標籤改成右上角浮動，不佔版面、不把卡片撐高。 */
-  .week-day-today { position: absolute; top: 7px; right: 7px; padding: 1px 6px; font-size: 10px; }
-  .week-day.is-today .week-day-head { padding-right: 30px; }
-  .week-day-body { gap: 4px; }
-  .week-day-free, .week-day-busy { font-size: 12px; padding: 5px 4px; }
-  .week-day-busy { line-height: 1.45; }
-  /* 手機格子小，「其餘時段可先詢問」每張忙碌卡片都重複一次，藏起來省高度；
-     空閒日已有「可先詢問」，忙碌日只留時間塊，語意不變。 */
-  .week-day-hint { display: none; }
+  /* 第六批再簡化：手機迷你月曆底色也統一，時間不加色塊。
+     一排 7 天、兩排看完 14 天，格子小、字不小於 10px，
+     已預約時間拆成兩行（開始一行、「~結束」一行），半點也放得下。
+     時間是純文字，底色和「可先詢問」一樣都沒有色塊。 */
+  .week-calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+  .week-day { display: flex; flex-direction: column; gap: 3px; min-height: 0; padding: 6px 1px 5px; position: relative; align-items: center; text-align: center; }
+  .week-day-head { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 0; }
+  .week-day-weekday { font-size: 10px; white-space: nowrap; }
+  .week-day-date { font-size: 13px; white-space: nowrap; }
+  /* 迷你格子窄，「今天」標籤不浮動，改成跟在日期下面一行，字 9px，避免蓋住日期。 */
+  .week-day-today { position: static; padding: 0 4px; font-size: 9px; }
+  .week-day.is-today .week-day-head { padding-right: 0; }
+  .week-day-body { gap: 3px; width: 100%; padding-top: 4px; }
+  .week-day-free { font-size: 10px; }
+  .week-day-time { display: block; font-size: clamp(9px, 2.6vw, 10px); white-space: nowrap; letter-spacing: -.02em; }
 
   .booking-layout { gap: 20px; }
   .booking-form { gap: 14px; }
