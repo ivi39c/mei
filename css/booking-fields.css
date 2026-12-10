@@ -202,3 +202,22 @@
     font-size: 14px;
   }
 }
+
+
+/* 全面測試修正：日期文字在 WebKit 跑到左上角。
+   原因：input 固定 50px 高＋ padding:0，WebKit 原生日期編輯區
+   （::-webkit-datetime-edit）不會垂直置中，日期文字就貼在格子左上方；
+   旁邊的 <select> 文字則是垂直置中的，看起來更明顯。
+   修法：讓 input 本體與內部編輯區都用 flex 垂直置中，高度與 padding 不變。 */
+.booking-date-time-grid .appointment-control input[type="date"] {
+  display: flex;
+  align-items: center;
+}
+
+.booking-date-time-grid .appointment-control input[type="date"]::-webkit-datetime-edit {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-height: 0;
+  padding: 0 4px;
+}
