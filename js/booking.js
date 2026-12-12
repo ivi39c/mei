@@ -47,11 +47,19 @@ async function loadAvailability() {
 }
 
 // 判斷 [開始, 開始＋時數) 是否與任一忙碌時段重疊。
+// 使用者 2026-12-12：委託前後各留 30 分鐘交通時間，
+// 所以忙碌時段前後各擴大 30 分鐘再判斷。
+// 例外：上班時段 08:00-17:00（實際 16:30 下班）後面不留緩衝，
+// 最快 17:00 就可以開始約。
+const TRAVEL_BUFFER_MINUTES = 30;
 function findConflict(dateValue, startMinutes, durationMinutes) {
   const busy = busyByDate.get(dateValue) || [];
   const endMinutes = startMinutes + durationMinutes;
   for (const item of busy) {
-    if (startMinutes < item.end && endMinutes > item.start) return item;
+    const isWorkBlock = item.start === 8 * 60 && item.end === 17 * 60;
+    const blockedStart = item.start - TRAVEL_BUFFER_MINUTES;
+    const blockedEnd = isWorkBlock ? item.end : item.end + TRAVEL_BUFFER_MINUTES;
+    if (startMinutes < blockedEnd && endMinutes > blockedStart) return item;
   }
   return null;
 }
