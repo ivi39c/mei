@@ -46,33 +46,44 @@ function installAvailabilityTrigger() {
  * 手動執行或由時間觸發器呼叫的同步入口。
  */
 function syncAvailabilityToGitHub() {
-  const properties = PropertiesService.getScriptProperties();
-  const calendarId = requireProperty_(properties, "GOOGLE_CALENDAR_ID");
-  const githubToken = requireProperty_(properties, "GITHUB_TOKEN");
-  const repo = properties.getProperty("GITHUB_REPO") || CONFIG.DEFAULT_REPO;
-  const branch = properties.getProperty("GITHUB_BRANCH") || CONFIG.DEFAULT_BRANCH;
-  const path = properties.getProperty("AVAILABILITY_PATH") || CONFIG.DEFAULT_PATH;
-
-  const calendar = CalendarApp.getCalendarById(calendarId);
-  if (!calendar) {
-    throw new Error("找不到指定 Google Calendar，請檢查 GOOGLE_CALENDAR_ID 與授權帳號。");
+  // 避免排程執行時間重疊時，同時改寫同一份 GitHub 檔案。
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) {
+    Logger.log("上一輪同步尚未結束，本輪略過，等待下一次排程。");
+    return;
   }
 
-  const now = new Date();
-  const windowEnd = new Date(now.getTime() + CONFIG.SYNC_DAYS * 24 * 60 * 60 * 1000);
-  const busy = collectBusyIntervals_(calendar, now, windowEnd);
-  const payload = {
-    updated: Utilities.formatDate(now, CONFIG.TIMEZONE, "yyyy-MM-dd"),
-    updatedAt: Utilities.formatDate(now, CONFIG.TIMEZONE, "yyyy-MM-dd'T'HH:mm:ssXXX"),
-    timezone: CONFIG.TIMEZONE,
-    busy: busy,
-    note: "僅包含忙碌日期與起迄時間，不包含行程內容。由 Google Apps Script 每 30 分鐘檢查，時段異動時更新。"
-  };
+  try {
+    const properties = PropertiesService.getScriptProperties();
+    const calendarId = requireProperty_(properties, "GOOGLE_CALENDAR_ID");
+    const githubToken = requireProperty_(properties, "GITHUB_TOKEN");
+    const repo = properties.getProperty("GITHUB_REPO") || CONFIG.DEFAULT_REPO;
+    const branch = properties.getProperty("GITHUB_BRANCH") || CONFIG.DEFAULT_BRANCH;
+    const path = properties.getProperty("AVAILABILITY_PATH") || CONFIG.DEFAULT_PATH;
 
-  const result = upsertGitHubFile_(repo, branch, path, githubToken, payload);
-  Logger.log(result.changed
-    ? "已更新 GitHub availability.json，共 " + busy.length + " 筆忙碌時段。Commit: " + result.commitSha
-    : "同步完成，忙碌時段沒有變動，略過 GitHub commit。");
+    const calendar = CalendarApp.getCalendarById(calendarId);
+    if (!calendar) {
+      throw new Error("找不到指定 Google Calendar，請檢查 GOOGLE_CALENDAR_ID 與授權帳號。");
+    }
+
+    const now = new Date();
+    const windowEnd = new Date(now.getTime() + CONFIG.SYNC_DAYS * 24 * 60 * 60 * 1000);
+    const busy = collectBusyIntervals_(calendar, now, windowEnd);
+    const payload = {
+      updated: Utilities.formatDate(now, CONFIG.TIMEZONE, "yyyy-MM-dd"),
+      updatedAt: Utilities.formatDate(now, CONFIG.TIMEZONE, "yyyy-MM-dd'T'HH:mm:ssXXX"),
+      timezone: CONFIG.TIMEZONE,
+      busy: busy,
+      note: "僅包含忙碌日期與起迄時間，不包含行程內容。由 Google Apps Script 每 30 分鐘檢查，時段異動時更新。"
+    };
+
+    const result = upsertGitHubFile_(repo, branch, path, githubToken, payload);
+    Logger.log(result.changed
+      ? "已更新 GitHub availability.json，共 " + busy.length + " 筆忙碌時段。Commit: " + result.commitSha
+      : "同步完成，忙碌時段沒有變動，略過 GitHub commit。");
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /**
