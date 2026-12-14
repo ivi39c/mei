@@ -1,4 +1,4 @@
-// 網站回歸測試：涵蓋響應式版面、預約試算、日期時間、計價彈窗與 7 天時段列表。
+// 網站回歸測試：涵蓋響應式版面、預約試算、14 天日期限制、日期時間、計價彈窗與 7 天時段列表。
 // 2026-12-10 更新：線下預估改 $450／小時中間價、線上上限改 8 小時、
 // 線下必填地點、Google Calendar iframe 已移除、時段改讀 availability.json
 // 渲染 7 天純文字列表。
@@ -122,12 +122,51 @@ test("預約時數、費用試算與線上欄位顯示正確", async ({ page }) 
   await expect(page.locator("#totalLarge")).toHaveText("$ —");
 });
 
+test("預約日期最多提前 14 天，第 15 天會被拒絕", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  const dateInput = page.locator("#dateInput");
+  const minDate = await dateInput.getAttribute("min");
+  const maxDate = await dateInput.getAttribute("max");
+
+  // 日期上下限由網站以 Asia/Taipei 計算，表單原生屬性應與政策一致。
+  expect(minDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(maxDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  await dateInput.fill(maxDate);
+  await expect(dateInput).toHaveValue(maxDate);
+
+  // 填滿必要欄位，先確認第 14 天可以成功產生預約訊息。
+  await page.locator("#taskInput").fill("預約日期限制測試");
+  await page.locator("#startTimeInput").selectOption("00:00");
+  await page.locator("#hoursInput").fill("1");
+  await page.locator("#locationInput").fill("台中西區");
+  await page.locator("#copyBooking").click();
+
+  const copiedOnMaxDate = await page.evaluate(() => window.__copiedText);
+  const [, month, day] = maxDate.split("-");
+  expect(copiedOnMaxDate).toContain(Number(month) + "/" + Number(day));
+
+  // 確認第 15 天即使透過程式填入，也無法再次產生預約訊息。
+  const dayAfterMax = await page.evaluate((value) => {
+    const date = new Date(value + "T00:00:00Z");
+    date.setUTCDate(date.getUTCDate() + 1);
+    return date.toISOString().slice(0, 10);
+  }, maxDate);
+
+  await page.evaluate(() => { window.__copiedText = ""; });
+  await dateInput.fill(dayAfterMax);
+  await page.locator("#copyBooking").click();
+
+  await expect(page.locator("#formError")).toContainText("預約日期限今天起 14 天內");
+  await expect.poll(() => page.evaluate(() => window.__copiedText)).toBe("");
+});
+
 test("日期選擇後提供 48 個半小時時段", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const time = page.locator("#startTimeInput");
   await expect(time).toBeDisabled();
 
-  await page.locator("#dateInput").fill("2035-04-02");
+  await page.locator("#dateInput").fill(await page.locator("#dateInput").getAttribute("max"));
   await expect(time).toBeEnabled();
   await expect(time.locator("option")).toHaveCount(49);
   await expect(time.locator('option[value="00:00"]')).toBeEnabled();
@@ -138,7 +177,7 @@ test("日期選擇後提供 48 個半小時時段", async ({ page }) => {
 
 test("複製預約訊息會保留其他需求並正確處理跨午夜", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.locator("#dateInput").fill("2035-04-02");
+  await page.locator("#dateInput").fill(await page.locator("#dateInput").getAttribute("max"));
   await page.locator("#startTimeInput").selectOption("23:00");
   await page.locator("#hoursInput").fill("2");
   // 線下服務必填地點（第一批修復引入），沒填地點驗證失敗、什麼都複製不到。
@@ -168,7 +207,7 @@ test("複製預約訊息會保留其他需求並正確處理跨午夜", async ({
 test("線上複製訊息不寫中間價、服務費寫服務名稱加時數", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.locator("#serviceType").selectOption("voice");
-  await page.locator("#dateInput").fill("2035-04-02");
+  await page.locator("#dateInput").fill(await page.locator("#dateInput").getAttribute("max"));
   await page.locator("#startTimeInput").selectOption("14:00");
   await page.locator("#hoursInput").fill("1");
   await page.locator("#taskInput").fill("聊聊天");
@@ -204,30 +243,32 @@ test("可預約時段顯示 7 天純文字列表且不再嵌入 Google Calendar"
   // 隱私：Google Calendar iframe 已於第二批修復移除，頁面上不應再出現。
   await expect(page.locator("#googleCalendar")).toHaveCount(0);
 
-  // 7 天純文字列表：一天一行，忙碌日直接列出已預約時間，空閒日顯示「可先詢問」。
+  // 目前產品規格：一天一行，列出可預約區間；沒有足夠長的空檔時顯示「已約滿」。
+  // 不假設真實 Calendar 在未來七天一定同時有空檔與滿檔，避免測試受每日行程變動影響。
   const rows = page.locator("#availabilityList .availability-row");
   await expect(rows).toHaveCount(7);
 
-  let busyCount = 0;
-  let freeCount = 0;
+  let availableCount = 0;
+  let fullyBookedCount = 0;
   for (let i = 0; i < 7; i += 1) {
     const row = rows.nth(i);
     await expect(row.locator(".availability-date")).toHaveText(/^\d{1,2}\/\d{1,2}（[日一二三四五六]）$/);
     const timeText = await row.locator(".availability-time").innerText();
-    if (timeText === "可先詢問") {
-      freeCount += 1;
+
+    if (timeText === "已約滿") {
+      fullyBookedCount += 1;
     } else {
       expect(timeText).toMatch(/^\d{2}:\d{2}-\d{2}:\d{2}(、\d{2}:\d{2}-\d{2}:\d{2})*$/);
-      busyCount += 1;
+      availableCount += 1;
     }
   }
-  // 依目前 availability.json，7 天內應同時有忙碌日與空閒日。
-  expect(busyCount).toBeGreaterThan(0);
-  expect(freeCount).toBeGreaterThan(0);
 
-  // 副標說明列出的時間是「已有預約」，不是可預約時間。
-  await expect(page.locator("#availability")).toContainText("以下時間已有預約，其他時間可與小梅確認哦");
-  await expect(page.locator("#availabilityUpdated")).toHaveText(/^資料更新於 \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+  // 七天內至少要有有效資料列；空檔與滿檔的比例由真實行程決定。
+  expect(availableCount + fullyBookedCount).toBe(7);
+
+  // 說明與更新時間應符合目前「可預約時段」介面文案。
+  await expect(page.locator("#availability")).toContainText("以下為目前可預約時段，實際仍需與小梅確認哦");
+  await expect(page.locator("#availabilityUpdated")).toContainText("時段資料最後異動於");
 });
 
 test("主要表單欄位有對應標籤且頁面沒有 JavaScript 例外", async ({ page }) => {
@@ -242,4 +283,62 @@ test("主要表單欄位有對應標籤且頁面沒有 JavaScript 例外", async
   await expect(page.locator("#googleCalendar")).toHaveCount(0);
   await expect(page.locator("#availabilityList .availability-row")).toHaveCount(7);
   expect(pageErrors).toEqual([]);
+});
+
+
+test("海外裝置時區會依台灣當地時間停用已過去的預約時段", async ({ browser }) => {
+  // 透過 BrowserContext 的 timezoneId 模擬荷蘭訪客，避免使用不存在的 Page API。
+  const context = await browser.newContext({ timezoneId: "Europe/Amsterdam" });
+  const page = await context.newPage();
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  const taipeiParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(taipeiParts.map((part) => [part.type, part.value]));
+  const taipeiToday = `${values.year}-${values.month}-${values.day}`;
+  const currentMinutes = Number(values.hour) * 60 + Number(values.minute);
+  const previousSlotMinutes = Math.floor(currentMinutes / 30) * 30 - 30;
+
+  // 台灣當日尚未經過第一個半小時時段時，沒有可用的過去時段可驗證。
+  test.skip(previousSlotMinutes < 0, "台灣時間尚未到 00:30，略過當日過去時段檢查。");
+
+  const previousHour = String(Math.floor(previousSlotMinutes / 60)).padStart(2, "0");
+  const previousMinute = String(previousSlotMinutes % 60).padStart(2, "0");
+  const previousSlot = `${previousHour}:${previousMinute}`;
+
+  await page.locator("#dateInput").fill(taipeiToday);
+  await expect(page.locator("#startTimeInput")).toBeEnabled();
+  await expect(page.locator(`#startTimeInput option[value="${previousSlot}"]`)).toBeDisabled();
+});
+
+test("海外裝置時區仍以台灣日期顯示可預約時段", async ({ browser }) => {
+  // 透過 BrowserContext 的 timezoneId 模擬荷蘭訪客，確保 Chromium 與 WebKit 都可執行。
+  const context = await browser.newContext({ timezoneId: "Europe/Amsterdam" });
+  const page = await context.newPage();
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  const taipeiParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(taipeiParts.map((part) => [part.type, part.value]));
+  const taipeiDate = new Date(Date.UTC(
+    Number(values.year),
+    Number(values.month) - 1,
+    Number(values.day)
+  ));
+  const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+  const expected = `${Number(values.month)}/${Number(values.day)}（${weekdays[taipeiDate.getUTCDay()]}）`;
+
+  // 第一列必須是台灣當地今天，不能受阿姆斯特丹日期邊界影響。
+  await expect(page.locator("#availabilityList .availability-date").first()).toHaveText(expected);
 });
