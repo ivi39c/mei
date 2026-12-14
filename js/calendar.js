@@ -45,13 +45,14 @@ function localDateString(date) {
   return local.toISOString().slice(0, 10);
 }
 
-// 列表下方「資料更新於 YYYY-MM-DD HH:mm」用的當下時間，
-// 用 Asia/Taipei 時區產生。注意：這是頁面渲染當下的時間，
-// 不是 availability.json 的真正更新時間；等之後 GitHub Action
-// 自動同步上線、availability.json 帶上更新時間戳後，
-// 再改成顯示 JSON 裡的真正更新時間。
-function formatTaipeiNow() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
+// 將 availability.json 的真正更新時間轉成台灣時區顯示。
+// 舊版資料若沒有 updatedAt，則退回顯示 updated 日期，避免顯示錯誤的「現在時間」。
+function formatUpdatedAt(value) {
+  if (!value) return "資料更新時間暫無";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "資料更新時間暫無";
+
+  return new Intl.DateTimeFormat("zh-TW", {
     timeZone: "Asia/Taipei",
     year: "numeric",
     month: "2-digit",
@@ -59,9 +60,7 @@ function formatTaipeiNow() {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).formatToParts(new Date());
-  const get = (type) => parts.find((part) => part.type === type).value;
-  return get("year") + "-" + get("month") + "-" + get("day") + " " + get("hour") + ":" + get("minute");
+  }).format(date);
 }
 
 // 把忙碌時段換算成可預約空檔：
@@ -121,7 +120,7 @@ function buildDayRow(date, slots) {
   return row;
 }
 
-function renderAvailability(busyByDate) {
+function renderAvailability(busyByDate, updatedAt) {
   const list = document.getElementById("availabilityList");
   const updatedEl = document.getElementById("availabilityUpdated");
   if (!list) return;
@@ -139,7 +138,7 @@ function renderAvailability(busyByDate) {
     list.appendChild(buildDayRow(date, slots));
   }
   if (updatedEl) {
-    updatedEl.textContent = "資料更新於 " + formatTaipeiNow();
+    updatedEl.textContent = "資料更新於 " + formatUpdatedAt(updatedAt);
   }
 }
 
@@ -162,7 +161,7 @@ export async function initCalendar() {
       });
       busyByDate.set(item.date, items);
     }
-    renderAvailability(busyByDate);
+    renderAvailability(busyByDate, data.updatedAt || data.updated);
   } catch (error) {
     // 讀不到時段檔時不留空白，改請客人直接用 LINE 詢問。
     list.replaceChildren();
