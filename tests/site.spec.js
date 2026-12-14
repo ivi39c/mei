@@ -1,4 +1,4 @@
-// 網站回歸測試：涵蓋響應式版面、預約試算、日期時間、計價彈窗與 7 天時段列表。
+// 網站回歸測試：涵蓋響應式版面、預約試算、14 天日期限制、日期時間、計價彈窗與 7 天時段列表。
 // 2026-12-10 更新：線下預估改 $450／小時中間價、線上上限改 8 小時、
 // 線下必填地點、Google Calendar iframe 已移除、時段改讀 availability.json
 // 渲染 7 天純文字列表。
@@ -122,12 +122,43 @@ test("預約時數、費用試算與線上欄位顯示正確", async ({ page }) 
   await expect(page.locator("#totalLarge")).toHaveText("$ —");
 });
 
+test("預約日期最多提前 14 天，第 15 天會被拒絕", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  const dateInput = page.locator("#dateInput");
+  const minDate = await dateInput.getAttribute("min");
+  const maxDate = await dateInput.getAttribute("max");
+
+  // 日期上下限由網站以 Asia/Taipei 計算，表單原生屬性應與政策一致。
+  expect(minDate).toMatch(/^\\d{4}-\\d{2}-\\d{2}$/);
+  expect(maxDate).toMatch(/^\\d{4}-\\d{2}-\\d{2}$/);
+  await dateInput.fill(maxDate);
+  await expect(dateInput).toHaveValue(maxDate);
+
+  // 填滿其他必要欄位，確認第 15 天即使透過程式填入也無法送出。
+  const dayAfterMax = await page.evaluate((value) => {
+    const date = new Date(value + "T00:00:00Z");
+    date.setUTCDate(date.getUTCDate() + 1);
+    return date.toISOString().slice(0, 10);
+  }, maxDate);
+
+  await dateInput.fill(dayAfterMax);
+  await page.locator("#taskInput").fill("預約日期限制測試");
+  await page.locator("#startTimeInput").selectOption("14:00");
+  await page.locator("#hoursInput").fill("1");
+  await page.locator("#locationInput").fill("台中西區");
+  await page.locator("#copyBooking").click();
+
+  await expect(page.locator("#formError")).toContainText("預約日期限今天起 14 天內");
+  await expect.poll(() => page.evaluate(() => window.__copiedText)).toBe("");
+});
+
 test("日期選擇後提供 48 個半小時時段", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const time = page.locator("#startTimeInput");
   await expect(time).toBeDisabled();
 
-  await page.locator("#dateInput").fill("2035-04-02");
+  await page.locator("#dateInput").fill(await page.locator("#dateInput").getAttribute("max"));
   await expect(time).toBeEnabled();
   await expect(time.locator("option")).toHaveCount(49);
   await expect(time.locator('option[value="00:00"]')).toBeEnabled();
@@ -138,7 +169,7 @@ test("日期選擇後提供 48 個半小時時段", async ({ page }) => {
 
 test("複製預約訊息會保留其他需求並正確處理跨午夜", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.locator("#dateInput").fill("2035-04-02");
+  await page.locator("#dateInput").fill(await page.locator("#dateInput").getAttribute("max"));
   await page.locator("#startTimeInput").selectOption("23:00");
   await page.locator("#hoursInput").fill("2");
   // 線下服務必填地點（第一批修復引入），沒填地點驗證失敗、什麼都複製不到。
@@ -168,7 +199,7 @@ test("複製預約訊息會保留其他需求並正確處理跨午夜", async ({
 test("線上複製訊息不寫中間價、服務費寫服務名稱加時數", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.locator("#serviceType").selectOption("voice");
-  await page.locator("#dateInput").fill("2035-04-02");
+  await page.locator("#dateInput").fill(await page.locator("#dateInput").getAttribute("max"));
   await page.locator("#startTimeInput").selectOption("14:00");
   await page.locator("#hoursInput").fill("1");
   await page.locator("#taskInput").fill("聊聊天");
