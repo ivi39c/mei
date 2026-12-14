@@ -3,7 +3,7 @@ name: Browser Regression
 on:
   push:
     branches:
-      - feat/mobile-minimal-sage
+      - main
   pull_request:
     branches:
       - main
