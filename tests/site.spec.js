@@ -213,7 +213,7 @@ test("可預約時段顯示 7 天純文字列表且不再嵌入 Google Calendar"
   let fullyBookedCount = 0;
   for (let i = 0; i < 7; i += 1) {
     const row = rows.nth(i);
-    await expect(row.locator(".availability-date")).toHaveText(/^\\d{1,2}\\/\\d{1,2}（[日一二三四五六]）$/);
+    await expect(row.locator(".availability-date")).toHaveText(/^\d{1,2}\/\d{1,2}（[日一二三四五六]）$/);
     const timeText = await row.locator(".availability-time").innerText();
 
     if (timeText === "已約滿") {
