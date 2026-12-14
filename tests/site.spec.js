@@ -284,3 +284,28 @@ test("主要表單欄位有對應標籤且頁面沒有 JavaScript 例外", async
   await expect(page.locator("#availabilityList .availability-row")).toHaveCount(7);
   expect(pageErrors).toEqual([]);
 });
+
+
+test("海外裝置時區仍以台灣日期顯示可預約時段", async ({ page }) => {
+  // 模擬海外訪客，確認時段日期與星期仍以台灣時區為準。
+  await page.emulateTimezone("Europe/Amsterdam");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  const taipeiParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(taipeiParts.map((part) => [part.type, part.value]));
+  const taipeiDate = new Date(Date.UTC(
+    Number(values.year),
+    Number(values.month) - 1,
+    Number(values.day)
+  ));
+  const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+  const expected = `${Number(values.month)}/${Number(values.day)}（${weekdays[taipeiDate.getUTCDay()]}）`;
+
+  // 第一列必須是台灣當地今天，不能受阿姆斯特丹日期邊界影響。
+  await expect(page.locator("#availabilityList .availability-date").first()).toHaveText(expected);
+});
