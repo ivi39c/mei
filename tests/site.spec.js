@@ -286,6 +286,37 @@ test("主要表單欄位有對應標籤且頁面沒有 JavaScript 例外", async
 });
 
 
+test("海外裝置時區會依台灣當地時間停用已過去的預約時段", async ({ page }) => {
+  // 模擬荷蘭訪客，確保台灣時間已過的半小時選項不會因時差重新變成可選。
+  await page.emulateTimezone("Europe/Amsterdam");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  const taipeiParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(taipeiParts.map((part) => [part.type, part.value]));
+  const taipeiToday = `${values.year}-${values.month}-${values.day}`;
+  const currentMinutes = Number(values.hour) * 60 + Number(values.minute);
+  const previousSlotMinutes = Math.floor(currentMinutes / 30) * 30 - 30;
+
+  // 台灣當日尚未經過第一個半小時時段時，沒有可用的過去時段可驗證。
+  test.skip(previousSlotMinutes < 0, "台灣時間尚未到 00:30，略過當日過去時段檢查。");
+
+  const previousHour = String(Math.floor(previousSlotMinutes / 60)).padStart(2, "0");
+  const previousMinute = String(previousSlotMinutes % 60).padStart(2, "0");
+  const previousSlot = `${previousHour}:${previousMinute}`;
+
+  await page.locator("#dateInput").fill(taipeiToday);
+  await expect(page.locator("#startTimeInput")).toBeEnabled();
+  await expect(page.locator(`#startTimeInput option[value="${previousSlot}"]`)).toBeDisabled();
+});
+
 test("海外裝置時區仍以台灣日期顯示可預約時段", async ({ page }) => {
   // 模擬海外訪客，確認時段日期與星期仍以台灣時區為準。
   await page.emulateTimezone("Europe/Amsterdam");
