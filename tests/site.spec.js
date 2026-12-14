@@ -286,9 +286,10 @@ test("主要表單欄位有對應標籤且頁面沒有 JavaScript 例外", async
 });
 
 
-test("海外裝置時區會依台灣當地時間停用已過去的預約時段", async ({ page }) => {
-  // 模擬荷蘭訪客，確保台灣時間已過的半小時選項不會因時差重新變成可選。
-  await page.emulateTimezone("Europe/Amsterdam");
+test("海外裝置時區會依台灣當地時間停用已過去的預約時段", async ({ browser }) => {
+  // 透過 BrowserContext 的 timezoneId 模擬荷蘭訪客，避免使用不存在的 Page API。
+  const context = await browser.newContext({ timezoneId: "Europe/Amsterdam" });
+  const page = await context.newPage();
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
   const taipeiParts = new Intl.DateTimeFormat("en-CA", {
@@ -317,9 +318,10 @@ test("海外裝置時區會依台灣當地時間停用已過去的預約時段",
   await expect(page.locator(`#startTimeInput option[value="${previousSlot}"]`)).toBeDisabled();
 });
 
-test("海外裝置時區仍以台灣日期顯示可預約時段", async ({ page }) => {
-  // 模擬海外訪客，確認時段日期與星期仍以台灣時區為準。
-  await page.emulateTimezone("Europe/Amsterdam");
+test("海外裝置時區仍以台灣日期顯示可預約時段", async ({ browser }) => {
+  // 透過 BrowserContext 的 timezoneId 模擬荷蘭訪客，確保 Chromium 與 WebKit 都可執行。
+  const context = await browser.newContext({ timezoneId: "Europe/Amsterdam" });
+  const page = await context.newPage();
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
   const taipeiParts = new Intl.DateTimeFormat("en-US", {
