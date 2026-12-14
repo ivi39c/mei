@@ -219,7 +219,7 @@ test("可預約時段顯示 7 天純文字列表且不再嵌入 Google Calendar"
     if (timeText === "已約滿") {
       fullyBookedCount += 1;
     } else {
-      expect(timeText).toMatch(/^\\d{2}:\\d{2}-\\d{2}:\\d{2}(、\\d{2}:\\d{2}-\\d{2}:\\d{2})*$/);
+      expect(timeText).toMatch(/^\d{2}:\d{2}-\d{2}:\d{2}(、\d{2}:\d{2}-\d{2}:\d{2})*$/);
       availableCount += 1;
     }
   }
