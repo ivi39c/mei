@@ -1,0 +1,52 @@
+name: Residual PR History Audit
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch GitHub pull request head references
+        shell: bash
+        run: |
+          # 僅下載 GitHub 保留的 PR head 參照，不修改遠端任何資料。
+          git fetch origin '+refs/pull/*/head:refs/pull/*/head'
+
+      - name: Audit affected pull requests and first changed commits
+        shell: bash
+        run: |
+          # 以 GitHub 官方建議的 sensitive-data-removal 模式進行本機稽核。
+          python -m pip install --user git-filter-repo
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+
+          git filter-repo --force --sensitive-data-removal \
+            --path automation/apps-script/ \
+            --path backend/google-apps-script/ \
+            --path scripts/sync-availability.py \
+            --invert-paths
+
+          # 輸出受影響 PR 數量與第一批變更提交，供 Support 申請使用。
+          echo "=== AFFECTED_PULL_REQUEST_REFS ==="
+          if test -f .git/filter-repo/changed-refs; then
+            grep '^refs/pull/.*/head$' .git/filter-repo/changed-refs || true
+            echo "AFFECTED_PR_COUNT=$(grep -c '^refs/pull/.*/head$' .git/filter-repo/changed-refs || true)"
+          else
+            echo "changed-refs file not found"
+            exit 1
+          fi
+
+          echo "=== FIRST_CHANGED_COMMITS ==="
+          # git-filter-repo 會在執行輸出中列出 First Changed Commit(s)。
