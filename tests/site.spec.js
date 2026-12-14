@@ -135,18 +135,26 @@ test("預約日期最多提前 14 天，第 15 天會被拒絕", async ({ page }
   await dateInput.fill(maxDate);
   await expect(dateInput).toHaveValue(maxDate);
 
-  // 填滿其他必要欄位，確認第 15 天即使透過程式填入也無法送出。
+  // 填滿必要欄位，先確認第 14 天可以成功產生預約訊息。
+  await page.locator("#taskInput").fill("預約日期限制測試");
+  await page.locator("#startTimeInput").selectOption("00:00");
+  await page.locator("#hoursInput").fill("1");
+  await page.locator("#locationInput").fill("台中西區");
+  await page.locator("#copyBooking").click();
+
+  const copiedOnMaxDate = await page.evaluate(() => window.__copiedText);
+  const [, month, day] = maxDate.split("-");
+  expect(copiedOnMaxDate).toContain(Number(month) + "/" + Number(day));
+
+  // 確認第 15 天即使透過程式填入，也無法再次產生預約訊息。
   const dayAfterMax = await page.evaluate((value) => {
     const date = new Date(value + "T00:00:00Z");
     date.setUTCDate(date.getUTCDate() + 1);
     return date.toISOString().slice(0, 10);
   }, maxDate);
 
+  await page.evaluate(() => { window.__copiedText = ""; });
   await dateInput.fill(dayAfterMax);
-  await page.locator("#taskInput").fill("預約日期限制測試");
-  await page.locator("#startTimeInput").selectOption("14:00");
-  await page.locator("#hoursInput").fill("1");
-  await page.locator("#locationInput").fill("台中西區");
   await page.locator("#copyBooking").click();
 
   await expect(page.locator("#formError")).toContainText("預約日期限今天起 14 天內");
