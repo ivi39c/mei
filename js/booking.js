@@ -22,6 +22,26 @@ function parseMinutes(time) {
   return hour * 60 + minute;
 }
 
+// 取得台灣當地日期字串，可選擇往後推移指定天數。
+// 使用 UTC 做純日期運算，避免訪客裝置時區影響預約日期邊界。
+function getTaipeiDateString(offsetDays = 0) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const date = new Date(Date.UTC(
+    Number(values.year),
+    Number(values.month) - 1,
+    Number(values.day) + offsetDays
+  ));
+
+  return date.toISOString().slice(0, 10);
+}
+
 // ---- 忙碌時段（availability.json）----
 let busyByDate = new Map();
 
@@ -77,11 +97,12 @@ function initAppointmentPicker() {
   const timeSelect = $("startTimeInput");
   if (!dateInput || !timeSelect) return;
 
-  // 使用本地日期設定最早可選日期，避免 UTC 時區造成日期偏移。
-  const today = new Date();
-  const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-    .toISOString().slice(0, 10);
+  // 預約日期以台灣時區為準，僅開放今天至第 14 天（含當日）。
+  // 同時設定 HTML 原生上下限，並於 validateBooking() 再做一次程式驗證。
+  const localDate = getTaipeiDateString();
+  const maxDate = getTaipeiDateString(14);
   dateInput.min = localDate;
+  dateInput.max = maxDate;
 
   // 建立 00:00 至 23:30 的時間選項，分鐘只會出現 00 或 30。
   for (let hour = 0; hour < 24; hour += 1) {
@@ -226,7 +247,14 @@ function validateBooking() {
   // 不問稱呼與聯絡方式：客人複製預約資訊後會自己發到 LINE 或 Threads，
   // 小梅在那邊就能看到是誰。驗證只檢查服務內容、日期、時間、時數。
   if (!$("taskInput").value.trim()) errors.push({ field: "taskInput", message: "請填寫想委託的內容。" });
-  if (!$("dateInput").value) errors.push({ field: "dateInput", message: "請選擇預約日期。" });
+  const dateValue = $("dateInput").value;
+  const minDate = getTaipeiDateString();
+  const maxDate = getTaipeiDateString(14);
+  if (!dateValue) {
+    errors.push({ field: "dateInput", message: "請選擇預約日期。" });
+  } else if (dateValue < minDate || dateValue > maxDate) {
+    errors.push({ field: "dateInput", message: "預約日期限今天起 14 天內，請重新選擇日期。" });
+  }
   if (!$("startTimeInput").value) errors.push({ field: "startTimeInput", message: "請選擇開始時間。" });
   if (estimate.serviceFee === null) errors.push({ field: "hoursInput", message: "請填寫有效的預約時數（0.5 小時以上，以半小時為單位）。" });
   if (isOnsite && !$("locationInput").value.trim()) {
@@ -234,9 +262,9 @@ function validateBooking() {
   }
 
   // 防衝突：選到的時段不得與忙碌時段重疊。
-  const dateValue = $("dateInput").value;
   const timeValue = $("startTimeInput").value;
-  if (dateValue && timeValue && estimate.serviceFee !== null) {
+  if (dateValue && dateValue >= minDate && dateValue <= maxDate &&
+      timeValue && estimate.serviceFee !== null) {
     const conflict = findConflict(dateValue, parseMinutes(timeValue), Math.round(estimate.hours * 60));
     if (conflict) {
       const conflictStart = String(Math.floor(conflict.start / 60)).padStart(2, "0") + ":" + String(conflict.start % 60).padStart(2, "0");
