@@ -19,6 +19,7 @@ const CONFIG = Object.freeze({
   TIMEZONE: 'Asia/Taipei',
   WINDOW_DAYS: 30,
   SERVICE_START_HOUR: 9,
+  NORMAL_START_HOUR: 8,
   SERVICE_END_HOUR: 23,
   GITHUB_OWNER: 'ivi39c',
   GITHUB_REPO: 'mei',
@@ -136,40 +137,135 @@ function buildBusyIntervals_(events, windowStart, windowEnd) {
   events.forEach(function(event) {
     const eventStart = event.getStartTime();
     const eventEnd = event.getEndTime();
-    const firstDay = new Date(eventStart.getFullYear(), eventStart.getMonth(), eventStart.getDate());
-    // Google Calendar 全天事件的結束時間是隔日 00:00（不包含該時刻），因此要回退 1 毫秒，避免多封鎖一天。
-    const effectiveEnd = event.isAllDayEvent() ? new Date(eventEnd.getTime() - 1) : eventEnd;
-    const lastDay = new Date(effectiveEnd.getFullYear(), effectiveEnd.getMonth(), effectiveEnd.getDate());
 
-    for (let day = new Date(firstDay); day <= lastDay; day.setDate(day.getDate() + 1)) {
-      const dateKey = Utilities.formatDate(day, CONFIG.TIMEZONE, 'yyyy-MM-dd');
-      const dayStart = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, 0, 0);
-      const nextDay = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+    if (eventEnd <= eventStart) return;
+
+    const isAllDay = event.isAllDayEvent();
+
+    // 結束時間採不包含邊界的概念，避免午夜事件多封鎖一天。
+    const effectiveEnd = new Date(eventEnd.getTime() - 1);
+
+    const firstDay = new Date(
+      eventStart.getFullYear(),
+      eventStart.getMonth(),
+      eventStart.getDate()
+    );
+
+    const lastDay = new Date(
+      effectiveEnd.getFullYear(),
+      effectiveEnd.getMonth(),
+      effectiveEnd.getDate()
+    );
+
+    for (
+      let day = new Date(firstDay);
+      day <= lastDay;
+      day.setDate(day.getDate() + 1)
+    ) {
+      const dayStart = new Date(
+        day.getFullYear(),
+        day.getMonth(),
+        day.getDate()
+      );
+
+      const nextDay = new Date(dayStart);
+      nextDay.setDate(nextDay.getDate() + 1);
+
+      const dateKey = Utilities.formatDate(
+        dayStart,
+        CONFIG.TIMEZONE,
+        'yyyy-MM-dd'
+      );
 
       let start;
       let end;
-      if (event.isAllDayEvent()) {
-        // 全天行程封鎖服務時段，避免被誤判為可預約。
-        start = new Date(dayStart.getFullYear(), dayStart.getMonth(), dayStart.getDate(), CONFIG.SERVICE_START_HOUR, 0, 0);
-        end = new Date(dayStart.getFullYear(), dayStart.getMonth(), dayStart.getDate(), CONFIG.SERVICE_END_HOUR, 0, 0);
+
+      if (isAllDay) {
+        // 全天事件封鎖當日完整服務時段。
+        start = new Date(
+          dayStart.getFullYear(),
+          dayStart.getMonth(),
+          dayStart.getDate(),
+          CONFIG.SERVICE_START_HOUR,
+          0,
+          0
+        );
+
+        end = new Date(
+          dayStart.getFullYear(),
+          dayStart.getMonth(),
+          dayStart.getDate(),
+          CONFIG.SERVICE_END_HOUR,
+          0,
+          0
+        );
+
       } else {
-        start = new Date(Math.max(eventStart.getTime(), dayStart.getTime()));
-        end = new Date(Math.min(eventEnd.getTime(), nextDay.getTime()));
+        // 一般事件依照每天的邊界拆分。
+        start = new Date(
+          Math.max(
+            eventStart.getTime(),
+            dayStart.getTime()
+          )
+        );
+
+        end = new Date(
+          Math.min(
+            eventEnd.getTime(),
+            nextDay.getTime()
+          )
+        );
+
+        // 一般行程保留 08:00 至 23:00。
+        const normalStart = new Date(
+          dayStart.getFullYear(),
+          dayStart.getMonth(),
+          dayStart.getDate(),
+          CONFIG.NORMAL_START_HOUR,
+          0,
+          0
+        );
+
+        const serviceEnd = new Date(
+          dayStart.getFullYear(),
+          dayStart.getMonth(),
+          dayStart.getDate(),
+          CONFIG.SERVICE_END_HOUR,
+          0,
+          0
+        );
+
+        start = new Date(
+          Math.max(start.getTime(), normalStart.getTime())
+        );
+
+        end = new Date(
+          Math.min(end.getTime(), serviceEnd.getTime())
+        );
       }
 
-      // 裁切至同步視窗，並忽略服務時段以外的時間。
-      start = new Date(Math.max(start.getTime(), windowStart.getTime()));
-      end = new Date(Math.min(end.getTime(), windowEnd.getTime()));
-      const serviceStart = new Date(dayStart.getFullYear(), dayStart.getMonth(), dayStart.getDate(), CONFIG.SERVICE_START_HOUR, 0, 0);
-      const serviceEnd = new Date(dayStart.getFullYear(), dayStart.getMonth(), dayStart.getDate(), CONFIG.SERVICE_END_HOUR, 0, 0);
-      start = new Date(Math.max(start.getTime(), serviceStart.getTime()));
-      end = new Date(Math.min(end.getTime(), serviceEnd.getTime()));
+      // 避免輸出超出同步視窗的資料。
+      start = new Date(
+        Math.max(start.getTime(), windowStart.getTime())
+      );
+
+      end = new Date(
+        Math.min(end.getTime(), windowEnd.getTime())
+      );
 
       if (end > start) {
         result.push({
           date: dateKey,
-          start: Utilities.formatDate(start, CONFIG.TIMEZONE, 'HH:mm'),
-          end: Utilities.formatDate(end, CONFIG.TIMEZONE, 'HH:mm')
+          start: Utilities.formatDate(
+            start,
+            CONFIG.TIMEZONE,
+            'HH:mm'
+          ),
+          end: Utilities.formatDate(
+            end,
+            CONFIG.TIMEZONE,
+            'HH:mm'
+          )
         });
       }
     }
