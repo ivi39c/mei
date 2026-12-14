@@ -138,7 +138,7 @@ function renderAvailability(busyByDate, updatedAt) {
     list.appendChild(buildDayRow(date, slots));
   }
   if (updatedEl) {
-    updatedEl.textContent = "資料更新於 " + formatUpdatedAt(updatedAt);
+    updatedEl.textContent = "時段資料最後異動於 " + formatUpdatedAt(updatedAt);
   }
 }
 
