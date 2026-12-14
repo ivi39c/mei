@@ -130,8 +130,8 @@ test("預約日期最多提前 14 天，第 15 天會被拒絕", async ({ page }
   const maxDate = await dateInput.getAttribute("max");
 
   // 日期上下限由網站以 Asia/Taipei 計算，表單原生屬性應與政策一致。
-  expect(minDate).toMatch(/^\\d{4}-\\d{2}-\\d{2}$/);
-  expect(maxDate).toMatch(/^\\d{4}-\\d{2}-\\d{2}$/);
+  expect(minDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(maxDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   await dateInput.fill(maxDate);
   await expect(dateInput).toHaveValue(maxDate);
 
