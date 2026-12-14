@@ -134,15 +134,26 @@ function initAppointmentPicker() {
     timeSelect.disabled = false;
     timeSelect.options[0].textContent = "選擇開始時間";
 
-    // 使用完整的本地日期時間比較，保留下一個尚未開始的半小時時段。
-    const selectedIsToday = selectedDate === localDate;
-    const now = new Date();
+    // 以台灣時區的年月日與時分比較，避免海外瀏覽器把台灣預約時間誤當成當地時間。
+    const taipeiNowParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Taipei",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(new Date());
+    const taipeiNow = Object.fromEntries(taipeiNowParts.map((part) => [part.type, part.value]));
+    const taipeiToday = `${taipeiNow.year}-${taipeiNow.month}-${taipeiNow.day}`;
+    const taipeiCurrentTime = `${taipeiNow.hour}:${taipeiNow.minute}`;
+    const selectedIsToday = selectedDate === taipeiToday;
     const durationMinutes = getDurationMinutesForBlocking();
 
     Array.from(timeSelect.options).forEach((option) => {
       if (!option.value) return;
-      const optionDateTime = new Date(selectedDate + "T" + option.value + ":00");
-      const isPast = selectedIsToday && optionDateTime <= now;
+      // 日期與時間字串皆採固定補零格式，可直接按字典順序比較台灣當地時間。
+      const isPast = selectedIsToday && option.value <= taipeiCurrentTime;
       const isBusy = findConflict(selectedDate, parseMinutes(option.value), durationMinutes) !== null;
       // 已過去或會與忙碌時段重疊的開始時間都不能選。
       option.disabled = isPast || isBusy;
