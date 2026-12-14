@@ -135,7 +135,7 @@ function buildBusyIntervals_(events, windowStart, windowEnd) {
     const eventStart = event.getStartTime();
     const eventEnd = event.getEndTime();
     const firstDay = new Date(eventStart.getFullYear(), eventStart.getMonth(), eventStart.getDate());
-    const lastDay = new Date(eventEnd.getFullYear(), eventEnd.getMonth(), eventEnd.getDate());
+    // Google Calendar 全天事件的結束時間是隔日 00:00（不包含該時刻），因此要回退 1 毫秒，避免多封鎖一天。\n    const effectiveEnd = event.isAllDayEvent() ? new Date(eventEnd.getTime() - 1) : eventEnd;\n    const lastDay = new Date(effectiveEnd.getFullYear(), effectiveEnd.getMonth(), effectiveEnd.getDate());
 
     for (let day = new Date(firstDay); day <= lastDay; day.setDate(day.getDate() + 1)) {
       const dateKey = Utilities.formatDate(day, CONFIG.TIMEZONE, 'yyyy-MM-dd');
