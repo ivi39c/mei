@@ -40,9 +40,29 @@ function formatTime(minutes) {
   return hour + ":" + minute;
 }
 
-function localDateString(date) {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
+// 以台灣時區取得今天的年月日，避免海外訪客的裝置時區改變日期邊界。
+function getTaipeiDateParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+
+  return Object.fromEntries(parts.map((part) => [part.type, part.value]));
+}
+
+// 日期鍵使用台灣當地年月日，並以 UTC 純日期運算逐日遞增。
+function addTaipeiDays(parts, offset) {
+  const date = new Date(Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day) + offset
+  ));
+  return date.toISOString().slice(0, 10);
 }
 
 // 將 availability.json 的真正更新時間轉成台灣時區顯示。
@@ -104,7 +124,7 @@ function buildDayRow(date, slots) {
 
   const dateEl = document.createElement("span");
   dateEl.className = "availability-date";
-  dateEl.textContent = (date.getMonth() + 1) + "/" + date.getDate() + "（" + WEEKDAYS[date.getDay()] + "）";
+  dateEl.textContent = (date.getUTCMonth() + 1) + "/" + date.getUTCDate() + "（" + WEEKDAYS[date.getUTCDay()] + "）";
   row.appendChild(dateEl);
 
   const timeEl = document.createElement("span");
@@ -126,13 +146,17 @@ function renderAvailability(busyByDate, updatedAt) {
   if (!list) return;
 
   list.replaceChildren();
-  const today = new Date();
-  // 今天只顯示還沒過去的時間：現在時刻進位到下一個半小時。
-  const nowMinutes = today.getHours() * 60 + today.getMinutes();
-  const todayEarliest = Math.ceil(nowMinutes / 30) * 30;
+  // 今天與當前時間一律依台灣時區計算，確保與預約表單的日期政策一致。
+  const taipeiNow = getTaipeiDateParts();
+  const todayEarliest = Math.ceil(
+    (Number(taipeiNow.hour) * 60 + Number(taipeiNow.minute)) / 30
+  ) * 30;
+
   for (let offset = 0; offset < DAYS_TO_SHOW; offset += 1) {
-    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
-    const key = localDateString(date);
+    const key = addTaipeiDays(taipeiNow, offset);
+    // 用 UTC 建立純日期物件，避免瀏覽器時區影響日期標籤與星期。
+    const [year, month, day] = key.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
     const busy = (busyByDate.get(key) || []).slice().sort((a, b) => a.start - b.start);
     const slots = computeAvailableSlots(busy, offset === 0 ? todayEarliest : WINDOW_START);
     list.appendChild(buildDayRow(date, slots));
