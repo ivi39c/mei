@@ -27,15 +27,14 @@ jobs:
       - name: Verify expected branch heads
         shell: bash
         run: |
-          # 確認遠端分支仍是已盤點的版本，避免覆蓋其他人的新提交。
-          test "$(git rev-parse refs/remotes/origin/main)" = "9f39d2f1451f003aab0c50d1299f4dd1692b41ba"
+          # 確認 main 的上一筆提交與原始分支頭完全相符，避免覆蓋其他新提交。
+          test "$(git rev-parse HEAD^)" = "0f4d17e74cb28ff42fdf163bb46c6470cd9a787e"
           test "$(git rev-parse refs/remotes/origin/feat/mobile-minimal-sage)" = "3ee9c84fa734b47b8c515a4151b889296a075515"
 
       - name: Prepare local branch refs
         shell: bash
         run: |
-          # 將遠端追蹤分支建立成本機分支，讓歷史改寫涵蓋兩個分支。
-          git branch main refs/remotes/origin/main
+          # 將功能分支建立成本機分支，讓歷史改寫涵蓋兩個分支。
           git branch feat/mobile-minimal-sage refs/remotes/origin/feat/mobile-minimal-sage
 
       - name: Remove private backend paths from every reachable commit
@@ -52,15 +51,13 @@ jobs:
           git remote add origin https://github.com/${GITHUB_REPOSITORY}.git
 
           # 驗證改寫後的所有分支與標籤都找不到指定路徑。
-          if git rev-list --objects --all | grep -E ' (automation/apps-script/|backend/google-apps-script/|scripts/sync-availability\.py)'; then
+          if git rev-list --objects --all | grep -E ' (automation/apps-script/|backend/google-apps-script/|scripts/sync-availability\\.py)'; then
             echo "History still contains a targeted private path."
             exit 1
           fi
 
       - name: Force-update rewritten history and remove completed feature branch
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           # 先更新 main 與原功能分支的改寫歷史，再刪除已完成的功能分支。
           git push --force origin main
