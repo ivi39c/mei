@@ -75,6 +75,7 @@ function syncAvailability() {
 
     const payload = {
       updated: Utilities.formatDate(now, CONFIG.TIMEZONE, 'yyyy-MM-dd'),
+      updatedAt: now.toISOString(),
       timezone: CONFIG.TIMEZONE,
       busy: busy,
       note: '由 Google Apps Script 每 30 分鐘同步 Google Calendar 忙碌時段產生。只公開日期與時間，不包含行程內容。'
@@ -93,7 +94,8 @@ function syncAvailability() {
     }
 
     payload.busy = busy;
-    putGitHubFile_(JSON.stringify(payload, null, 2) + '\n', existing.sha);
+    putGitHubFile_(JSON.stringify(payload, null, 2) + '
+', existing.sha);
 
     PropertiesService.getScriptProperties().setProperty(
       'LAST_SUCCESS_AT',
@@ -135,7 +137,9 @@ function buildBusyIntervals_(events, windowStart, windowEnd) {
     const eventStart = event.getStartTime();
     const eventEnd = event.getEndTime();
     const firstDay = new Date(eventStart.getFullYear(), eventStart.getMonth(), eventStart.getDate());
-    // Google Calendar 全天事件的結束時間是隔日 00:00（不包含該時刻），因此要回退 1 毫秒，避免多封鎖一天。\n    const effectiveEnd = event.isAllDayEvent() ? new Date(eventEnd.getTime() - 1) : eventEnd;\n    const lastDay = new Date(effectiveEnd.getFullYear(), effectiveEnd.getMonth(), effectiveEnd.getDate());
+    // Google Calendar 全天事件的結束時間是隔日 00:00（不包含該時刻），因此要回退 1 毫秒，避免多封鎖一天。
+    const effectiveEnd = event.isAllDayEvent() ? new Date(eventEnd.getTime() - 1) : eventEnd;
+    const lastDay = new Date(effectiveEnd.getFullYear(), effectiveEnd.getMonth(), effectiveEnd.getDate());
 
     for (let day = new Date(firstDay); day <= lastDay; day.setDate(day.getDate() + 1)) {
       const dateKey = Utilities.formatDate(day, CONFIG.TIMEZONE, 'yyyy-MM-dd');
@@ -219,7 +223,8 @@ function getGitHubFile_() {
 
   const file = JSON.parse(response.getContentText());
   const decoded = Utilities.newBlob(
-    Utilities.base64Decode(file.content.replace(/\n/g, ''))
+    Utilities.base64Decode(file.content.replace(/
+/g, ''))
   ).getDataAsString('UTF-8');
 
   return { sha: file.sha, content: decoded };
