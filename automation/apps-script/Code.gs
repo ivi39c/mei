@@ -68,9 +68,9 @@ function syncAvailability() {
 
   try {
     const now = new Date();
-    // Apps Script 專案時區固定為 Asia/Taipei，因此以台灣當地午夜作為視窗邊界。
-    // WINDOW_DAYS 為可提前預約天數；加 1 天作為排他結束點，完整涵蓋第 14 天。
-    const windowStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    // 起點保留現在時間，避免公開今天已經過去的忙碌時段。
+    // Apps Script 專案時區固定為 Asia/Taipei；結束點使用第 14 天之後的午夜作為排他邊界。
+    const windowStart = new Date(now.getTime());
     const windowEnd = new Date(
       now.getFullYear(),
       now.getMonth(),
