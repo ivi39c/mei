@@ -4,7 +4,7 @@
  * 安全設計：
  * 1. 只讀取行事曆事件的起訖時間，不讀取標題、描述、地點或參與者。
  * 2. 全天事件會封鎖當日 09:00–23:00。
- * 3. 只輸出未來 30 天的忙碌時段，時區固定 Asia/Taipei。
+ * 3. 只公開今天起至第 14 天（含當日）的忙碌時段，時區固定 Asia/Taipei。
  * 4. GitHub Token 僅存放在 Apps Script Script Properties，不寫入程式碼。
  * 5. 忙碌資料沒有變化時不建立 Git commit。
  * 6. 同步失敗時不覆寫 GitHub 上最後一次成功的 availability.json。
@@ -17,7 +17,7 @@
 
 const CONFIG = Object.freeze({
   TIMEZONE: 'Asia/Taipei',
-  WINDOW_DAYS: 30,
+  WINDOW_DAYS: 14,
   SERVICE_START_HOUR: 9,
   NORMAL_START_HOUR: 8,
   SERVICE_END_HOUR: 23,
@@ -68,8 +68,14 @@ function syncAvailability() {
 
   try {
     const now = new Date();
-    const windowStart = new Date(now.getTime());
-    const windowEnd = new Date(now.getTime() + CONFIG.WINDOW_DAYS * 24 * 60 * 60 * 1000);
+    // Apps Script 專案時區固定為 Asia/Taipei，因此以台灣當地午夜作為視窗邊界。
+    // WINDOW_DAYS 為可提前預約天數；加 1 天作為排他結束點，完整涵蓋第 14 天。
+    const windowStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const windowEnd = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + CONFIG.WINDOW_DAYS + 1
+    );
     const calendar = getTargetCalendar_();
     const events = calendar.getEvents(windowStart, windowEnd);
     const busy = buildBusyIntervals_(events, windowStart, windowEnd);
@@ -79,7 +85,7 @@ function syncAvailability() {
       updatedAt: now.toISOString(),
       timezone: CONFIG.TIMEZONE,
       busy: busy,
-      note: '由 Google Apps Script 每 30 分鐘同步 Google Calendar 忙碌時段產生。只公開日期與時間，不包含行程內容。'
+      note: '由 Google Apps Script 每 30 分鐘同步 Google Calendar 忙碌時段產生。只公開未來 14 天內的日期與忙碌時間，不包含行程內容。'
     };
 
     // 只有 busy 清單改變才寫入 GitHub，避免每半小時產生一筆無意義 commit。
