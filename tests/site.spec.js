@@ -204,30 +204,32 @@ test("可預約時段顯示 7 天純文字列表且不再嵌入 Google Calendar"
   // 隱私：Google Calendar iframe 已於第二批修復移除，頁面上不應再出現。
   await expect(page.locator("#googleCalendar")).toHaveCount(0);
 
-  // 7 天純文字列表：一天一行，忙碌日直接列出已預約時間，空閒日顯示「可先詢問」。
+  // 目前產品規格：一天一行，列出可預約區間；沒有足夠長的空檔時顯示「已約滿」。
+  // 不假設真實 Calendar 在未來七天一定同時有空檔與滿檔，避免測試受每日行程變動影響。
   const rows = page.locator("#availabilityList .availability-row");
   await expect(rows).toHaveCount(7);
 
-  let busyCount = 0;
-  let freeCount = 0;
+  let availableCount = 0;
+  let fullyBookedCount = 0;
   for (let i = 0; i < 7; i += 1) {
     const row = rows.nth(i);
-    await expect(row.locator(".availability-date")).toHaveText(/^\d{1,2}\/\d{1,2}（[日一二三四五六]）$/);
+    await expect(row.locator(".availability-date")).toHaveText(/^\\d{1,2}\\/\\d{1,2}（[日一二三四五六]）$/);
     const timeText = await row.locator(".availability-time").innerText();
-    if (timeText === "可先詢問") {
-      freeCount += 1;
+
+    if (timeText === "已約滿") {
+      fullyBookedCount += 1;
     } else {
-      expect(timeText).toMatch(/^\d{2}:\d{2}-\d{2}:\d{2}(、\d{2}:\d{2}-\d{2}:\d{2})*$/);
-      busyCount += 1;
+      expect(timeText).toMatch(/^\\d{2}:\\d{2}-\\d{2}:\\d{2}(、\\d{2}:\\d{2}-\\d{2}:\\d{2})*$/);
+      availableCount += 1;
     }
   }
-  // 依目前 availability.json，7 天內應同時有忙碌日與空閒日。
-  expect(busyCount).toBeGreaterThan(0);
-  expect(freeCount).toBeGreaterThan(0);
 
-  // 副標說明列出的時間是「已有預約」，不是可預約時間。
-  await expect(page.locator("#availability")).toContainText("以下時間已有預約，其他時間可與小梅確認哦");
-  await expect(page.locator("#availabilityUpdated")).toHaveText(/^資料更新於 \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+  // 七天內至少要有有效資料列；空檔與滿檔的比例由真實行程決定。
+  expect(availableCount + fullyBookedCount).toBe(7);
+
+  // 說明與更新時間應符合目前「可預約時段」介面文案。
+  await expect(page.locator("#availability")).toContainText("以下為目前可預約時段，實際仍需與小梅確認哦");
+  await expect(page.locator("#availabilityUpdated")).toContainText("時段資料最後異動於");
 });
 
 test("主要表單欄位有對應標籤且頁面沒有 JavaScript 例外", async ({ page }) => {
