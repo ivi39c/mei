@@ -113,11 +113,11 @@
     {
       "date": "2026-12-31",
       "start": "08:00",
-      "end": "19:30"
+      "end": "20:00"
     }
   ],
   "note": "由 Google Apps Script 自動同步。只公開日期與時間，不包含行程內容。",
   "timezone": "Asia/Taipei",
   "updated": "2026-12-17",
-  "updatedAt": "2026-12-17T11:30:36.417Z"
+  "updatedAt": "2026-12-17T12:00:36.265Z"
 }
